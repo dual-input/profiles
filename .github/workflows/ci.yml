@@ -43,7 +43,7 @@ jobs:
             -H "Accept: application/vnd.github.raw" | sed -n 's/^pub const LEVEL: u32 = \([0-9]*\);.*/\1/p')
           if [ -z "$level" ]; then echo "Dual Input $tag's profile engine names no LEVEL"; exit 1; fi
           last=$(gh api "repos/$GITHUB_REPOSITORY/contents/builder.txt?ref=pages" \
-            -H "Accept: application/vnd.github.raw" 2>/dev/null || true)
+            -H "Accept: application/vnd.github.raw" 2>/dev/null) || last=""
           newer=true
           if [ "$last" = "$tag" ]; then newer=false; fi
           echo "Dual Input's newest release is $tag, at level $level, and pages was published with ${last:-no release}"
