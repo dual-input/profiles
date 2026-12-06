@@ -1,0 +1,126 @@
+# The profiles' CI, which builds and publishes them with the profile builder of Dual Input's newest
+# release, taken from the release's .vsix, so a profile passes only when released cores can load it
+# (Dual Input's record/areas/profiles/09-getting-and-submitting.md, "The profiles' repository"):
+#
+# - Each pull request and each push to main builds every profile, which fails on any error and on
+#   two profiles that cover one aircraft, and checks that each file is in the formatter's layout.
+# - Each push to main publishes the bundles, the index, and each file's source to the `pages`
+#   branch, which Pages serves at profiles.dualinput.app, adding files and never deleting one,
+#   since a session may pin any bundle ever published.
+# - Each hour, it publishes again once a release other than the one `builder.txt` on `pages` names
+#   is out, since until Dual Input 1.0 a release can change how a bundle is written, and a newer
+#   core may refuse a bundle an older builder wrote.
+name: Profiles
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Dual Input's newest release
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      level: ${{ steps.release.outputs.level }}
+      newer: ${{ steps.release.outputs.newer }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: release
+        run: |
+          tag=$(gh release view --repo dual-input/dualinput --json tagName --jq .tagName)
+          # The level the release's builder writes, which Dual Input's tools/lib/levels.ts reads
+          # from each tag the same way, so change both together.
+          level=$(gh api "repos/dual-input/dualinput/contents/src/engines/profile-engine/src/lib.rs?ref=$tag" \
+            -H "Accept: application/vnd.github.raw" | sed -n 's/^pub const LEVEL: u32 = \([0-9]*\);.*/\1/p')
+          if [ -z "$level" ]; then echo "Dual Input $tag's profile engine names no LEVEL"; exit 1; fi
+          last=$(gh api "repos/$GITHUB_REPOSITORY/contents/builder.txt?ref=pages" \
+            -H "Accept: application/vnd.github.raw" 2>/dev/null || true)
+          newer=true
+          if [ "$last" = "$tag" ]; then newer=false; fi
+          echo "Dual Input's newest release is $tag, at level $level, and pages was published with ${last:-no release}"
+          { echo "tag=$tag"; echo "level=$level"; echo "newer=$newer"; } >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Build and check every profile
+    needs: release
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.release.outputs.tag }}
+      LEVEL: ${{ needs.release.outputs.level }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: profiles
+      - name: Get the release's profile builder
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          gh release download $env:TAG --repo dual-input/dualinput --pattern "*.vsix" --dir $env:RUNNER_TEMP
+          tar -xf (Get-Item "$env:RUNNER_TEMP\*.vsix").FullName -C $env:RUNNER_TEMP extension/bin/dualinput-profile-builder.exe
+          "BUILDER=$env:RUNNER_TEMP\extension\bin\dualinput-profile-builder.exe" >> $env:GITHUB_ENV
+      # A publish into an empty folder builds every profile and refuses two that cover one
+      # aircraft, as the publish to `pages` would.
+      - name: Build every profile
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          & $env:BUILDER publish --released $env:LEVEL --profiles profiles --pages "$env:RUNNER_TEMP\pages"
+      # A profile edited on GitHub's site, or without the profile extension, can come in out of
+      # the layout the formatter writes.
+      - name: Check the layout
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          & $env:BUILDER format profiles --check
+
+  publish:
+    name: Publish to profiles.dualinput.app
+    needs: release
+    if: github.event_name == 'push' || (github.event_name != 'pull_request' && needs.release.outputs.newer == 'true')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    # One publish at a time, each from main's newest commit, so one that waited publishes what
+    # came after the one before it.
+    concurrency:
+      group: pages
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.release.outputs.tag }}
+      LEVEL: ${{ needs.release.outputs.level }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: profiles
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: pages
+          path: pages
+      - name: Get the release's profile builder
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          gh release download $env:TAG --repo dual-input/dualinput --pattern "*.vsix" --dir $env:RUNNER_TEMP
+          tar -xf (Get-Item "$env:RUNNER_TEMP\*.vsix").FullName -C $env:RUNNER_TEMP extension/bin/dualinput-profile-builder.exe
+          "BUILDER=$env:RUNNER_TEMP\extension\bin\dualinput-profile-builder.exe" >> $env:GITHUB_ENV
+      - name: Publish
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          & $env:BUILDER publish --released $env:LEVEL --profiles profiles --pages pages
+          Set-Content -Path pages/builder.txt -Value $env:TAG -NoNewline
+          git -C pages add --ignore-removal .
+          if (-not (git -C pages status --porcelain)) {
+            "The pages branch holds every file already"
+            exit 0
+          }
+          $commit = git -C profiles rev-parse --short HEAD
+          git -C pages -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit --quiet -m "The profiles at $commit, built with Dual Input $env:TAG"
+          git -C pages push --quiet origin HEAD:pages

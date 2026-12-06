@@ -1,0 +1,3 @@
+# Every file is stored and checked out with LF endings, so the SHA-256 that CI publishes each
+# profile's source under matches the bytes of an author's copy on any machine.
+* text=auto eol=lf
