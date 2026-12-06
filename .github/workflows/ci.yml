@@ -89,7 +89,7 @@ jobs:
     permissions:
       contents: write
     # One publish at a time, each from main's newest commit, so one that waited publishes what
-    # came after the one before it.
+    # came after the one before it, and a newer one that queues cancels one still waiting.
     concurrency:
       group: pages
     env:
@@ -97,6 +97,10 @@ jobs:
       TAG: ${{ needs.release.outputs.tag }}
       LEVEL: ${{ needs.release.outputs.level }}
     steps:
+      # Git on a Windows runner turns LF into CRLF as it checks a file out, and back as it adds
+      # one, so a published file whose bytes held a CRLF would be committed changed and no longer
+      # match the hash it's named by. The profiles' own LF comes from .gitattributes.
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
