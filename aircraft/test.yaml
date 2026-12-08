@@ -1,0 +1,16 @@
+maker: maker
+name: model
+status: partial
+authors: authors
+
+aircraft:
+  variants:
+    pmdg: pmdg 777f
+
+state:
+  key:
+    name: name
+    read: L('')
+    write: L('')
+
+# test
