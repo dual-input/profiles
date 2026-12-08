@@ -656,3 +656,5 @@ state:
     read: B('LIGHTING_GEAR_INDICATOR_DIM')
     write: B('LIGHTING_GEAR_INDICATOR_DIM_Set')
     variants: floats
+
+# Stage 25e's exit check: a submission through the bot, which a commit after takes out.
