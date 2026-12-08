@@ -1,0 +1,14 @@
+maker: maker
+name: model
+status: partial
+authors: authors
+
+aircraft:
+  variants:
+    id: folder
+
+state:
+  key:
+    name: name
+    read: L('')
+    write: L('')
