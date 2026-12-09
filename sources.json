@@ -1,0 +1,14 @@
+{
+  "aircraft/asobo-c172sp.yaml": "0df62ef2bb45fb0f176c205b8bdbd770ba5e7190c7d14a5c69a2b0105bfe816f",
+  "aircraft/bksq-baronpro.yaml": "925d612134640c2628cbe5bb22e852ff8b51eba8f990da38f321f331fdfb0d48",
+  "modules/asobo_adf_87.yaml": "928a654d316bfcdcac5eed1ab6f9a810aedf4ffbc0be5ce0dc7939d0d4a27460",
+  "modules/asobo_audiopanel_as28.yaml": "44f4fc283fa21cd0366635f1d2a1c65a88b7b32468303785fb0c7cc25c4bcac0",
+  "modules/asobo_autopilot_as140.yaml": "f2c15645f2ede5f7869a20de9ca87a9a8842b7db6db6473d14baae60e92265fe",
+  "modules/asobo_mpa_g1000.yaml": "3538522c3de0130edcbf6911e237809d5b1605a2a772b296956c1fe8ea72cb86",
+  "modules/asobo_mpa_gns530.yaml": "c8e0c3b5c869b17a7b2d5d634feb816b4b2fb6fb05e9fcae00f72a9298c80ac3",
+  "modules/asobo_transponder_as76c.yaml": "378b24ef5736d56ab07cbf67c60f2873914b1b36b8d68e83c2f2ca04f8ba0ee0",
+  "modules/fuel.yaml": "0f89095c625defd79df7c213d11a4720e54449da5bbd3fe0e19061cec938038e",
+  "modules/payload.yaml": "47768930ed10f4e6ff03b74a2af0c7ee1c61640d0a0ef2110c6b035060476e28",
+  "modules/workingtitle_ifd540.yaml": "e8ade1ca45e028caf32cd7b4293944b1e7d663c6a6b956a9d53a9527639c4211",
+  "modules/workingtitle_ifd550.yaml": "a61a0f0f937b6eaf1118b2fec0ecd83100eff0b168a91d7dd9ddfcd436954848"
+}

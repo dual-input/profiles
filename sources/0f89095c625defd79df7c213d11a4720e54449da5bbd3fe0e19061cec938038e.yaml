@@ -1,0 +1,198 @@
+maker: none
+name: Fuel
+authors: Dual Input
+
+# Syncs the fuel in the sim's own tanks, which is where most simpler aircraft keep it. The pilot
+# flying owns it, so the other pilot's changes are put back.
+#
+# An aircraft that runs its own fuel model writes the sim's tanks back from it, so these writes
+# don't hold there. Before importing, Run a tank's entry and check that its level stays; if it
+# doesn't, leave this module out, and sync fuel the aircraft's own way or start both pilots with the
+# same fuel.
+state:
+  fuel_center:
+    name: Fuel Center
+    read: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK CENTER LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_center_2:
+    name: Fuel Center 2
+    read: A('FUEL TANK CENTER2 LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK CENTER2 LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_center_3:
+    name: Fuel Center 3
+    read: A('FUEL TANK CENTER3 LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK CENTER3 LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_left_main:
+    name: Fuel Left Main
+    read: A('FUEL TANK LEFT MAIN LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK LEFT MAIN LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_right_main:
+    name: Fuel Right Main
+    read: A('FUEL TANK RIGHT MAIN LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK RIGHT MAIN LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_left_aux:
+    name: Fuel Left Aux
+    read: A('FUEL TANK LEFT AUX LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK LEFT AUX LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_right_aux:
+    name: Fuel Right Aux
+    read: A('FUEL TANK RIGHT AUX LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK RIGHT AUX LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_left_tip:
+    name: Fuel Left Tip
+    read: A('FUEL TANK LEFT TIP LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK LEFT TIP LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_right_tip:
+    name: Fuel Right Tip
+    read: A('FUEL TANK RIGHT TIP LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK RIGHT TIP LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_external_1:
+    name: Fuel External 1
+    read: A('FUEL TANK EXTERNAL1 LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK EXTERNAL1 LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_external_2:
+    name: Fuel External 2
+    read: A('FUEL TANK EXTERNAL2 LEVEL', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUEL TANK EXTERNAL2 LEVEL', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_1:
+    name: Fuel Tank 1
+    read: A('FUELSYSTEM TANK LEVEL:1', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:1', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_2:
+    name: Fuel Tank 2
+    read: A('FUELSYSTEM TANK LEVEL:2', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:2', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_3:
+    name: Fuel Tank 3
+    read: A('FUELSYSTEM TANK LEVEL:3', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:3', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_4:
+    name: Fuel Tank 4
+    read: A('FUELSYSTEM TANK LEVEL:4', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:4', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_5:
+    name: Fuel Tank 5
+    read: A('FUELSYSTEM TANK LEVEL:5', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:5', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_6:
+    name: Fuel Tank 6
+    read: A('FUELSYSTEM TANK LEVEL:6', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:6', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_7:
+    name: Fuel Tank 7
+    read: A('FUELSYSTEM TANK LEVEL:7', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:7', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_8:
+    name: Fuel Tank 8
+    read: A('FUELSYSTEM TANK LEVEL:8', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:8', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_9:
+    name: Fuel Tank 9
+    read: A('FUELSYSTEM TANK LEVEL:9', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:9', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_10:
+    name: Fuel Tank 10
+    read: A('FUELSYSTEM TANK LEVEL:10', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:10', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_11:
+    name: Fuel Tank 11
+    read: A('FUELSYSTEM TANK LEVEL:11', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:11', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_12:
+    name: Fuel Tank 12
+    read: A('FUELSYSTEM TANK LEVEL:12', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:12', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_13:
+    name: Fuel Tank 13
+    read: A('FUELSYSTEM TANK LEVEL:13', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:13', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_14:
+    name: Fuel Tank 14
+    read: A('FUELSYSTEM TANK LEVEL:14', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:14', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_15:
+    name: Fuel Tank 15
+    read: A('FUELSYSTEM TANK LEVEL:15', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:15', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_16:
+    name: Fuel Tank 16
+    read: A('FUELSYSTEM TANK LEVEL:16', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:16', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_17:
+    name: Fuel Tank 17
+    read: A('FUELSYSTEM TANK LEVEL:17', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:17', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_18:
+    name: Fuel Tank 18
+    read: A('FUELSYSTEM TANK LEVEL:18', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:18', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_19:
+    name: Fuel Tank 19
+    read: A('FUELSYSTEM TANK LEVEL:19', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:19', 'Percent Over 100')
+    owner: pilot_flying
+  fuel_tank_20:
+    name: Fuel Tank 20
+    read: A('FUELSYSTEM TANK LEVEL:20', 'Percent Over 100')
+    tolerance: 0.002
+    write: A('FUELSYSTEM TANK LEVEL:20', 'Percent Over 100')
+    owner: pilot_flying
