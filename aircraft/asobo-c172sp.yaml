@@ -28,6 +28,7 @@ import:
       variants: base
   - asobo_transponder_as76c:
       variants: [base, -ifd]
+      # test
   - asobo_mpa_gns530:
       variants: [base, -ifd]
   - workingtitle_ifd550:
