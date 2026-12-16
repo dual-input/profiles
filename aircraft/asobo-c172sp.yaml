@@ -2,6 +2,9 @@ maker: Asobo
 name: Cessna 172 Skyhawk
 status: complete
 
+notes:
+  This is a test
+
 aircraft:
   variants:
     base: asobo_c172sp
