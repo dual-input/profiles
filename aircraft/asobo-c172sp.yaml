@@ -8,13 +8,13 @@ aircraft:
     g1000: asobo_c172sp_g1000
     ifd: asobo_c172sp/presets/workingtitle/c172sp_ifd_*
     aerial_advertising: asobo_c172sp/presets/*/c172sp_*_aerialad
-    floats: asobo_c172sp/presets/workingtitle/c172sp_*_floats
+    floats:
+      - asobo_c172sp/presets/*/c172sp_*_floats
+      - asobo_c172sp_g1000/presets/asobo/c172sp_*_floats
     skis:
-      - asobo_c172sp/presets/asobo/c172sp_*_skis
+      - asobo_c172sp/presets/*/c172sp_*_skis
       - asobo_c172sp_g1000/presets/asobo/c172sp_*_skis
-    tow:
-      - asobo_c172sp/presets/asobo/c172sp_avionics_tow
-      - asobo_c172sp_g1000/presets/asobo/c172sp_avionics_tow
+    tow: asobo_c172sp_g1000/presets/asobo/c172sp_avionics_tow
 
 import:
   - fuel
