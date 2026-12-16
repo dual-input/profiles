@@ -5,8 +5,8 @@
       "bundles": [
         {
           "level": 1,
-          "hash": "a0ed6635fe798c5dbc3f5a8d599df5afe8b1e1c2aff2585fa94a29cb74d440e1",
-          "published": "2026-12-05T15:40:29Z",
+          "hash": "8f2b0c7b8bd3c73c3c42b5482b488dd034e45d19737e3a5ee4305462a8e13518",
+          "published": "2026-12-16T11:24:19Z",
           "variants": [
             "asobo_c172sp",
             "asobo_c172sp_g1000",
@@ -29,8 +29,8 @@
       "bundles": [
         {
           "level": 1,
-          "hash": "e0757cb6b95beed318b61c6387b60c2cd4d8fcca74deba0db698591deffee2f4",
-          "published": "2026-12-05T15:40:29Z",
+          "hash": "689f08a2fe4541a9257474c67d6047ff9f519b750a8ddb3c7681bc8fca92a63c",
+          "published": "2026-12-16T11:24:19Z",
           "variants": [
             "bksq-aircraft-baronpropress"
           ],
