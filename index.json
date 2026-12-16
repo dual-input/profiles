@@ -5,8 +5,8 @@
       "bundles": [
         {
           "level": 1,
-          "hash": "745d36adcabc73fec753855817373515d6ab79bc06514d79b807485a6a7c03c2",
-          "published": "2026-12-16T17:20:58Z",
+          "hash": "c6df98de8c64e361e7420aea465b6b65b20c98923cf4323c151cb098e2ef8c7a",
+          "published": "2026-12-16T17:29:48Z",
           "variants": [
             "asobo_c172sp",
             "asobo_c172sp_g1000",
@@ -20,7 +20,7 @@
           ],
           "maker": "Asobo",
           "name": "Cessna 172 Skyhawk",
-          "status": "partial"
+          "status": "complete"
         }
       ]
     },
