@@ -6,7 +6,8 @@
 #   two profiles that cover one aircraft, and checks that each file is in the formatter's layout.
 # - Each push to main publishes the bundles, the index, and each file's source to the `pages`
 #   branch, which Pages serves at profiles.dualinput.app, adding files and never deleting one,
-#   since a session may pin any bundle ever published.
+#   since a session may pin any bundle ever published. The index credits whoever wrote each line,
+#   which the builder counts over main's whole history, so a checkout of main takes all of it.
 # - Each hour, it publishes again once a release other than the one `builder.txt` on `pages` names
 #   is out, since until Dual Input 1.0 a release can change how a bundle is written, and a newer
 #   core may refuse a bundle an older builder wrote.
@@ -62,6 +63,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: profiles
+          fetch-depth: 0
       - name: Get the release's profile builder
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -75,11 +77,22 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           & $env:BUILDER publish --released $env:LEVEL --profiles profiles --pages "$env:RUNNER_TEMP\pages"
       # A profile edited on GitHub's site, or without the profile extension, can come in out of
-      # the layout the formatter writes.
+      # the layout the formatter writes. people.yaml is the bot's own file, and keeps its layout.
       - name: Check the layout
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          & $env:BUILDER format profiles --check
+          & $env:BUILDER format profiles/aircraft --check
+          & $env:BUILDER format profiles/modules --check
+      # A commit's address names its author's account, and one that names none, as a commit made
+      # with someone's own address does, still publishes but credits nobody, and shows that address
+      # for good. A pull request's checkout ends in a merge commit of GitHub's own, so this waits
+      # for the push. TODO: take the tag's check out once 0.5.0, whose builder has no `credits`,
+      # isn't the newest release.
+      - name: Check that each commit credits someone
+        if: github.event_name == 'push' && needs.release.outputs.tag != '0.5.0'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          & $env:BUILDER credits profiles
 
   publish:
     name: Publish to profiles.dualinput.app
@@ -105,6 +118,7 @@ jobs:
         with:
           ref: main
           path: profiles
+          fetch-depth: 0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: pages
