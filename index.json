@@ -5,17 +5,17 @@
       "bundles": [
         {
           "level": 1,
-          "hash": "8f2b0c7b8bd3c73c3c42b5482b488dd034e45d19737e3a5ee4305462a8e13518",
-          "published": "2026-12-16T11:24:19Z",
+          "hash": "745d36adcabc73fec753855817373515d6ab79bc06514d79b807485a6a7c03c2",
+          "published": "2026-12-16T17:20:58Z",
           "variants": [
             "asobo_c172sp",
             "asobo_c172sp_g1000",
             "asobo_c172sp/presets/workingtitle/c172sp_ifd_*",
             "asobo_c172sp/presets/*/c172sp_*_aerialad",
-            "asobo_c172sp/presets/workingtitle/c172sp_*_floats",
-            "asobo_c172sp/presets/asobo/c172sp_*_skis",
+            "asobo_c172sp/presets/*/c172sp_*_floats",
+            "asobo_c172sp_g1000/presets/asobo/c172sp_*_floats",
+            "asobo_c172sp/presets/*/c172sp_*_skis",
             "asobo_c172sp_g1000/presets/asobo/c172sp_*_skis",
-            "asobo_c172sp/presets/asobo/c172sp_avionics_tow",
             "asobo_c172sp_g1000/presets/asobo/c172sp_avionics_tow"
           ],
           "maker": "Asobo",
