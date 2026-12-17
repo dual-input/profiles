@@ -1,3 +1,13 @@
 # What each person picked since their commits: a new name, a signature, or both, by their account's
 # ID, which their commits' address holds. Dual Input's bot writes this file when someone uses
 # /profiles name or /profiles signature on Discord.
+
+f2654c0a042224366f46fba4fbdcbb44:
+  signature:
+    handwriting: nothing-you-could-do
+    color: blue
+    underline: none
+    slant: 6
+    tilt: 11
+    spacing: -6
+    width: 108
