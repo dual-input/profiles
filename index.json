@@ -22,6 +22,12 @@
           "name": "Cessna 172 Skyhawk",
           "status": "complete"
         }
+      ],
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 765
+        }
       ]
     },
     {
@@ -38,7 +44,119 @@
           "name": "Baron 58P Professional",
           "status": "experimental"
         }
+      ],
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 1546
+        }
       ]
     }
-  ]
+  ],
+  "modules": [
+    {
+      "path": "modules/asobo_adf_87",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 65
+        }
+      ]
+    },
+    {
+      "path": "modules/asobo_audiopanel_as28",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 61
+        }
+      ]
+    },
+    {
+      "path": "modules/asobo_autopilot_as140",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 75
+        }
+      ]
+    },
+    {
+      "path": "modules/asobo_mpa_g1000",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 1532
+        }
+      ]
+    },
+    {
+      "path": "modules/asobo_mpa_gns530",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 115
+        }
+      ]
+    },
+    {
+      "path": "modules/asobo_transponder_as76c",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 65
+        }
+      ]
+    },
+    {
+      "path": "modules/fuel",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 211
+        }
+      ]
+    },
+    {
+      "path": "modules/payload",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 267
+        }
+      ]
+    },
+    {
+      "path": "modules/workingtitle_ifd540",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 533
+        }
+      ]
+    },
+    {
+      "path": "modules/workingtitle_ifd550",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 608
+        }
+      ]
+    }
+  ],
+  "people": {
+    "f2654c0a042224366f46fba4fbdcbb44": {
+      "name": "xip",
+      "signature": {
+        "color": "blue",
+        "handwriting": "nothing-you-could-do",
+        "slant": 0,
+        "spacing": -6,
+        "tilt": 11,
+        "underline": "none",
+        "width": 114
+      }
+    }
+  }
 }
