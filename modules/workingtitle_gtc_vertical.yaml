@@ -1,0 +1,488 @@
+maker: Working Title
+name: G3000 Vertical GTC
+
+# The knobs and the joystick of the G3000's upright touchscreens. The wide ones have other controls,
+# which send AS3000_TSC_Horizontal events.
+#
+# An aircraft can have any number of these. The ones it doesn't have do nothing here, so a sixth
+# only needs a copy of a section with its number.
+state:
+  # ═══ GTC 1 ══════════════════════════════════════════════════════════════════════════════════════
+  gtc_1_outer_knob_inc:
+    name: GTC 1 Outer Knob Right
+    on: H('AS3000_TSC_Vertical_1_RightKnob_Large_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_1_RIGHT_OUTER_KNOB_Set', 1))
+      }
+  gtc_1_outer_knob_dec:
+    name: GTC 1 Outer Knob Left
+    on: H('AS3000_TSC_Vertical_1_RightKnob_Large_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_1_RIGHT_OUTER_KNOB_Set', -1))
+      }
+  gtc_1_inner_knob_inc:
+    name: GTC 1 Inner Knob Right
+    on: H('AS3000_TSC_Vertical_1_RightKnob_Small_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_1_RIGHT_INNER_KNOB_Set', 1))
+      }
+  gtc_1_inner_knob_dec:
+    name: GTC 1 Inner Knob Left
+    on: H('AS3000_TSC_Vertical_1_RightKnob_Small_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_1_RIGHT_INNER_KNOB_Set', -1))
+      }
+  gtc_1_inner_knob_push:
+    name: GTC 1 Inner Knob Push
+    on: H('AS3000_TSC_Vertical_1_RightKnob_Push')
+    write: |
+      () => {
+        // The aircraft sends the push when the knob is let go.
+        write(B('AS3000_TSC_VERTICAL_1_RIGHT_INNER_KNOB_BUTTON_Push'))
+        wait('100ms')
+        write(B('AS3000_TSC_VERTICAL_1_RIGHT_INNER_KNOB_BUTTON_Release'))
+      }
+  gtc_1_inner_knob_push_long:
+    name: GTC 1 Inner Knob Long Push
+    on: H('AS3000_TSC_Vertical_1_RightKnob_Push_Long')
+    write: H('AS3000_TSC_Vertical_1_RightKnob_Push_Long')
+  gtc_1_middle_knob_inc:
+    name: GTC 1 Middle Knob Right
+    on: H('AS3000_TSC_Vertical_1_MiddleKnob_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_1_MIDDLE_KNOB_Set', 1))
+      }
+  gtc_1_middle_knob_dec:
+    name: GTC 1 Middle Knob Left
+    on: H('AS3000_TSC_Vertical_1_MiddleKnob_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_1_MIDDLE_KNOB_Set', -1))
+      }
+  gtc_1_middle_knob_push:
+    name: GTC 1 Middle Knob Push
+    on: H('AS3000_TSC_Vertical_1_MiddleKnob_Push')
+    write: B('AS3000_TSC_VERTICAL_1_MIDDLE_KNOB_BUTTON_Push')
+  gtc_1_joystick_knob_inc:
+    name: GTC 1 Joystick Knob Right
+    on: H('AS3000_TSC_Vertical_1_Joystick_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_1_JOYSTICK_RANGE_ZOOM_Set', 1))
+      }
+  gtc_1_joystick_knob_dec:
+    name: GTC 1 Joystick Knob Left
+    on: H('AS3000_TSC_Vertical_1_Joystick_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_1_JOYSTICK_RANGE_ZOOM_Set', -1))
+      }
+  gtc_1_joystick_push:
+    name: GTC 1 Joystick Push
+    on: H('AS3000_TSC_Vertical_1_Joystick_Push')
+    write: B('AS3000_TSC_VERTICAL_1_JOYSTICK_RANGE_CURSOR_Push')
+  gtc_1_joystick_left:
+    name: GTC 1 Joystick Left
+    on: H('AS3000_TSC_Vertical_1_Joystick_Left')
+    write: H('AS3000_TSC_Vertical_1_Joystick_Left')
+  gtc_1_joystick_right:
+    name: GTC 1 Joystick Right
+    on: H('AS3000_TSC_Vertical_1_Joystick_Right')
+    write: H('AS3000_TSC_Vertical_1_Joystick_Right')
+  gtc_1_joystick_up:
+    name: GTC 1 Joystick Up
+    on: H('AS3000_TSC_Vertical_1_Joystick_Up')
+    write: H('AS3000_TSC_Vertical_1_Joystick_Up')
+  gtc_1_joystick_down:
+    name: GTC 1 Joystick Down
+    on: H('AS3000_TSC_Vertical_1_Joystick_Down')
+    write: H('AS3000_TSC_Vertical_1_Joystick_Down')
+
+  # ═══ GTC 2 ══════════════════════════════════════════════════════════════════════════════════════
+  gtc_2_outer_knob_inc:
+    name: GTC 2 Outer Knob Right
+    on: H('AS3000_TSC_Vertical_2_RightKnob_Large_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_2_RIGHT_OUTER_KNOB_Set', 1))
+      }
+  gtc_2_outer_knob_dec:
+    name: GTC 2 Outer Knob Left
+    on: H('AS3000_TSC_Vertical_2_RightKnob_Large_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_2_RIGHT_OUTER_KNOB_Set', -1))
+      }
+  gtc_2_inner_knob_inc:
+    name: GTC 2 Inner Knob Right
+    on: H('AS3000_TSC_Vertical_2_RightKnob_Small_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_2_RIGHT_INNER_KNOB_Set', 1))
+      }
+  gtc_2_inner_knob_dec:
+    name: GTC 2 Inner Knob Left
+    on: H('AS3000_TSC_Vertical_2_RightKnob_Small_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_2_RIGHT_INNER_KNOB_Set', -1))
+      }
+  gtc_2_inner_knob_push:
+    name: GTC 2 Inner Knob Push
+    on: H('AS3000_TSC_Vertical_2_RightKnob_Push')
+    write: |
+      () => {
+        // The aircraft sends the push when the knob is let go.
+        write(B('AS3000_TSC_VERTICAL_2_RIGHT_INNER_KNOB_BUTTON_Push'))
+        wait('100ms')
+        write(B('AS3000_TSC_VERTICAL_2_RIGHT_INNER_KNOB_BUTTON_Release'))
+      }
+  gtc_2_inner_knob_push_long:
+    name: GTC 2 Inner Knob Long Push
+    on: H('AS3000_TSC_Vertical_2_RightKnob_Push_Long')
+    write: H('AS3000_TSC_Vertical_2_RightKnob_Push_Long')
+  gtc_2_middle_knob_inc:
+    name: GTC 2 Middle Knob Right
+    on: H('AS3000_TSC_Vertical_2_MiddleKnob_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_2_MIDDLE_KNOB_Set', 1))
+      }
+  gtc_2_middle_knob_dec:
+    name: GTC 2 Middle Knob Left
+    on: H('AS3000_TSC_Vertical_2_MiddleKnob_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_2_MIDDLE_KNOB_Set', -1))
+      }
+  gtc_2_middle_knob_push:
+    name: GTC 2 Middle Knob Push
+    on: H('AS3000_TSC_Vertical_2_MiddleKnob_Push')
+    write: B('AS3000_TSC_VERTICAL_2_MIDDLE_KNOB_BUTTON_Push')
+  gtc_2_joystick_knob_inc:
+    name: GTC 2 Joystick Knob Right
+    on: H('AS3000_TSC_Vertical_2_Joystick_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_2_JOYSTICK_RANGE_ZOOM_Set', 1))
+      }
+  gtc_2_joystick_knob_dec:
+    name: GTC 2 Joystick Knob Left
+    on: H('AS3000_TSC_Vertical_2_Joystick_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_2_JOYSTICK_RANGE_ZOOM_Set', -1))
+      }
+  gtc_2_joystick_push:
+    name: GTC 2 Joystick Push
+    on: H('AS3000_TSC_Vertical_2_Joystick_Push')
+    write: B('AS3000_TSC_VERTICAL_2_JOYSTICK_RANGE_CURSOR_Push')
+  gtc_2_joystick_left:
+    name: GTC 2 Joystick Left
+    on: H('AS3000_TSC_Vertical_2_Joystick_Left')
+    write: H('AS3000_TSC_Vertical_2_Joystick_Left')
+  gtc_2_joystick_right:
+    name: GTC 2 Joystick Right
+    on: H('AS3000_TSC_Vertical_2_Joystick_Right')
+    write: H('AS3000_TSC_Vertical_2_Joystick_Right')
+  gtc_2_joystick_up:
+    name: GTC 2 Joystick Up
+    on: H('AS3000_TSC_Vertical_2_Joystick_Up')
+    write: H('AS3000_TSC_Vertical_2_Joystick_Up')
+  gtc_2_joystick_down:
+    name: GTC 2 Joystick Down
+    on: H('AS3000_TSC_Vertical_2_Joystick_Down')
+    write: H('AS3000_TSC_Vertical_2_Joystick_Down')
+
+  # ═══ GTC 3 ══════════════════════════════════════════════════════════════════════════════════════
+  gtc_3_outer_knob_inc:
+    name: GTC 3 Outer Knob Right
+    on: H('AS3000_TSC_Vertical_3_RightKnob_Large_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_3_RIGHT_OUTER_KNOB_Set', 1))
+      }
+  gtc_3_outer_knob_dec:
+    name: GTC 3 Outer Knob Left
+    on: H('AS3000_TSC_Vertical_3_RightKnob_Large_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_3_RIGHT_OUTER_KNOB_Set', -1))
+      }
+  gtc_3_inner_knob_inc:
+    name: GTC 3 Inner Knob Right
+    on: H('AS3000_TSC_Vertical_3_RightKnob_Small_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_3_RIGHT_INNER_KNOB_Set', 1))
+      }
+  gtc_3_inner_knob_dec:
+    name: GTC 3 Inner Knob Left
+    on: H('AS3000_TSC_Vertical_3_RightKnob_Small_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_3_RIGHT_INNER_KNOB_Set', -1))
+      }
+  gtc_3_inner_knob_push:
+    name: GTC 3 Inner Knob Push
+    on: H('AS3000_TSC_Vertical_3_RightKnob_Push')
+    write: |
+      () => {
+        // The aircraft sends the push when the knob is let go.
+        write(B('AS3000_TSC_VERTICAL_3_RIGHT_INNER_KNOB_BUTTON_Push'))
+        wait('100ms')
+        write(B('AS3000_TSC_VERTICAL_3_RIGHT_INNER_KNOB_BUTTON_Release'))
+      }
+  gtc_3_inner_knob_push_long:
+    name: GTC 3 Inner Knob Long Push
+    on: H('AS3000_TSC_Vertical_3_RightKnob_Push_Long')
+    write: H('AS3000_TSC_Vertical_3_RightKnob_Push_Long')
+  gtc_3_middle_knob_inc:
+    name: GTC 3 Middle Knob Right
+    on: H('AS3000_TSC_Vertical_3_MiddleKnob_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_3_MIDDLE_KNOB_Set', 1))
+      }
+  gtc_3_middle_knob_dec:
+    name: GTC 3 Middle Knob Left
+    on: H('AS3000_TSC_Vertical_3_MiddleKnob_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_3_MIDDLE_KNOB_Set', -1))
+      }
+  gtc_3_middle_knob_push:
+    name: GTC 3 Middle Knob Push
+    on: H('AS3000_TSC_Vertical_3_MiddleKnob_Push')
+    write: B('AS3000_TSC_VERTICAL_3_MIDDLE_KNOB_BUTTON_Push')
+  gtc_3_joystick_knob_inc:
+    name: GTC 3 Joystick Knob Right
+    on: H('AS3000_TSC_Vertical_3_Joystick_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_3_JOYSTICK_RANGE_ZOOM_Set', 1))
+      }
+  gtc_3_joystick_knob_dec:
+    name: GTC 3 Joystick Knob Left
+    on: H('AS3000_TSC_Vertical_3_Joystick_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_3_JOYSTICK_RANGE_ZOOM_Set', -1))
+      }
+  gtc_3_joystick_push:
+    name: GTC 3 Joystick Push
+    on: H('AS3000_TSC_Vertical_3_Joystick_Push')
+    write: B('AS3000_TSC_VERTICAL_3_JOYSTICK_RANGE_CURSOR_Push')
+  gtc_3_joystick_left:
+    name: GTC 3 Joystick Left
+    on: H('AS3000_TSC_Vertical_3_Joystick_Left')
+    write: H('AS3000_TSC_Vertical_3_Joystick_Left')
+  gtc_3_joystick_right:
+    name: GTC 3 Joystick Right
+    on: H('AS3000_TSC_Vertical_3_Joystick_Right')
+    write: H('AS3000_TSC_Vertical_3_Joystick_Right')
+  gtc_3_joystick_up:
+    name: GTC 3 Joystick Up
+    on: H('AS3000_TSC_Vertical_3_Joystick_Up')
+    write: H('AS3000_TSC_Vertical_3_Joystick_Up')
+  gtc_3_joystick_down:
+    name: GTC 3 Joystick Down
+    on: H('AS3000_TSC_Vertical_3_Joystick_Down')
+    write: H('AS3000_TSC_Vertical_3_Joystick_Down')
+
+  # ═══ GTC 4 ══════════════════════════════════════════════════════════════════════════════════════
+  gtc_4_outer_knob_inc:
+    name: GTC 4 Outer Knob Right
+    on: H('AS3000_TSC_Vertical_4_RightKnob_Large_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_4_RIGHT_OUTER_KNOB_Set', 1))
+      }
+  gtc_4_outer_knob_dec:
+    name: GTC 4 Outer Knob Left
+    on: H('AS3000_TSC_Vertical_4_RightKnob_Large_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_4_RIGHT_OUTER_KNOB_Set', -1))
+      }
+  gtc_4_inner_knob_inc:
+    name: GTC 4 Inner Knob Right
+    on: H('AS3000_TSC_Vertical_4_RightKnob_Small_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_4_RIGHT_INNER_KNOB_Set', 1))
+      }
+  gtc_4_inner_knob_dec:
+    name: GTC 4 Inner Knob Left
+    on: H('AS3000_TSC_Vertical_4_RightKnob_Small_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_4_RIGHT_INNER_KNOB_Set', -1))
+      }
+  gtc_4_inner_knob_push:
+    name: GTC 4 Inner Knob Push
+    on: H('AS3000_TSC_Vertical_4_RightKnob_Push')
+    write: |
+      () => {
+        // The aircraft sends the push when the knob is let go.
+        write(B('AS3000_TSC_VERTICAL_4_RIGHT_INNER_KNOB_BUTTON_Push'))
+        wait('100ms')
+        write(B('AS3000_TSC_VERTICAL_4_RIGHT_INNER_KNOB_BUTTON_Release'))
+      }
+  gtc_4_inner_knob_push_long:
+    name: GTC 4 Inner Knob Long Push
+    on: H('AS3000_TSC_Vertical_4_RightKnob_Push_Long')
+    write: H('AS3000_TSC_Vertical_4_RightKnob_Push_Long')
+  gtc_4_middle_knob_inc:
+    name: GTC 4 Middle Knob Right
+    on: H('AS3000_TSC_Vertical_4_MiddleKnob_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_4_MIDDLE_KNOB_Set', 1))
+      }
+  gtc_4_middle_knob_dec:
+    name: GTC 4 Middle Knob Left
+    on: H('AS3000_TSC_Vertical_4_MiddleKnob_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_4_MIDDLE_KNOB_Set', -1))
+      }
+  gtc_4_middle_knob_push:
+    name: GTC 4 Middle Knob Push
+    on: H('AS3000_TSC_Vertical_4_MiddleKnob_Push')
+    write: B('AS3000_TSC_VERTICAL_4_MIDDLE_KNOB_BUTTON_Push')
+  gtc_4_joystick_knob_inc:
+    name: GTC 4 Joystick Knob Right
+    on: H('AS3000_TSC_Vertical_4_Joystick_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_4_JOYSTICK_RANGE_ZOOM_Set', 1))
+      }
+  gtc_4_joystick_knob_dec:
+    name: GTC 4 Joystick Knob Left
+    on: H('AS3000_TSC_Vertical_4_Joystick_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_4_JOYSTICK_RANGE_ZOOM_Set', -1))
+      }
+  gtc_4_joystick_push:
+    name: GTC 4 Joystick Push
+    on: H('AS3000_TSC_Vertical_4_Joystick_Push')
+    write: B('AS3000_TSC_VERTICAL_4_JOYSTICK_RANGE_CURSOR_Push')
+  gtc_4_joystick_left:
+    name: GTC 4 Joystick Left
+    on: H('AS3000_TSC_Vertical_4_Joystick_Left')
+    write: H('AS3000_TSC_Vertical_4_Joystick_Left')
+  gtc_4_joystick_right:
+    name: GTC 4 Joystick Right
+    on: H('AS3000_TSC_Vertical_4_Joystick_Right')
+    write: H('AS3000_TSC_Vertical_4_Joystick_Right')
+  gtc_4_joystick_up:
+    name: GTC 4 Joystick Up
+    on: H('AS3000_TSC_Vertical_4_Joystick_Up')
+    write: H('AS3000_TSC_Vertical_4_Joystick_Up')
+  gtc_4_joystick_down:
+    name: GTC 4 Joystick Down
+    on: H('AS3000_TSC_Vertical_4_Joystick_Down')
+    write: H('AS3000_TSC_Vertical_4_Joystick_Down')
+
+  # ═══ GTC 5 ══════════════════════════════════════════════════════════════════════════════════════
+  gtc_5_outer_knob_inc:
+    name: GTC 5 Outer Knob Right
+    on: H('AS3000_TSC_Vertical_5_RightKnob_Large_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_5_RIGHT_OUTER_KNOB_Set', 1))
+      }
+  gtc_5_outer_knob_dec:
+    name: GTC 5 Outer Knob Left
+    on: H('AS3000_TSC_Vertical_5_RightKnob_Large_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_5_RIGHT_OUTER_KNOB_Set', -1))
+      }
+  gtc_5_inner_knob_inc:
+    name: GTC 5 Inner Knob Right
+    on: H('AS3000_TSC_Vertical_5_RightKnob_Small_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_5_RIGHT_INNER_KNOB_Set', 1))
+      }
+  gtc_5_inner_knob_dec:
+    name: GTC 5 Inner Knob Left
+    on: H('AS3000_TSC_Vertical_5_RightKnob_Small_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_5_RIGHT_INNER_KNOB_Set', -1))
+      }
+  gtc_5_inner_knob_push:
+    name: GTC 5 Inner Knob Push
+    on: H('AS3000_TSC_Vertical_5_RightKnob_Push')
+    write: |
+      () => {
+        // The aircraft sends the push when the knob is let go.
+        write(B('AS3000_TSC_VERTICAL_5_RIGHT_INNER_KNOB_BUTTON_Push'))
+        wait('100ms')
+        write(B('AS3000_TSC_VERTICAL_5_RIGHT_INNER_KNOB_BUTTON_Release'))
+      }
+  gtc_5_inner_knob_push_long:
+    name: GTC 5 Inner Knob Long Push
+    on: H('AS3000_TSC_Vertical_5_RightKnob_Push_Long')
+    write: H('AS3000_TSC_Vertical_5_RightKnob_Push_Long')
+  gtc_5_middle_knob_inc:
+    name: GTC 5 Middle Knob Right
+    on: H('AS3000_TSC_Vertical_5_MiddleKnob_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_5_MIDDLE_KNOB_Set', 1))
+      }
+  gtc_5_middle_knob_dec:
+    name: GTC 5 Middle Knob Left
+    on: H('AS3000_TSC_Vertical_5_MiddleKnob_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_5_MIDDLE_KNOB_Set', -1))
+      }
+  gtc_5_middle_knob_push:
+    name: GTC 5 Middle Knob Push
+    on: H('AS3000_TSC_Vertical_5_MiddleKnob_Push')
+    write: B('AS3000_TSC_VERTICAL_5_MIDDLE_KNOB_BUTTON_Push')
+  gtc_5_joystick_knob_inc:
+    name: GTC 5 Joystick Knob Right
+    on: H('AS3000_TSC_Vertical_5_Joystick_INC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_5_JOYSTICK_RANGE_ZOOM_Set', 1))
+      }
+  gtc_5_joystick_knob_dec:
+    name: GTC 5 Joystick Knob Left
+    on: H('AS3000_TSC_Vertical_5_Joystick_DEC')
+    write: |
+      () => {
+        write(B('AS3000_TSC_VERTICAL_5_JOYSTICK_RANGE_ZOOM_Set', -1))
+      }
+  gtc_5_joystick_push:
+    name: GTC 5 Joystick Push
+    on: H('AS3000_TSC_Vertical_5_Joystick_Push')
+    write: B('AS3000_TSC_VERTICAL_5_JOYSTICK_RANGE_CURSOR_Push')
+  gtc_5_joystick_left:
+    name: GTC 5 Joystick Left
+    on: H('AS3000_TSC_Vertical_5_Joystick_Left')
+    write: H('AS3000_TSC_Vertical_5_Joystick_Left')
+  gtc_5_joystick_right:
+    name: GTC 5 Joystick Right
+    on: H('AS3000_TSC_Vertical_5_Joystick_Right')
+    write: H('AS3000_TSC_Vertical_5_Joystick_Right')
+  gtc_5_joystick_up:
+    name: GTC 5 Joystick Up
+    on: H('AS3000_TSC_Vertical_5_Joystick_Up')
+    write: H('AS3000_TSC_Vertical_5_Joystick_Up')
+  gtc_5_joystick_down:
+    name: GTC 5 Joystick Down
+    on: H('AS3000_TSC_Vertical_5_Joystick_Down')
+    write: H('AS3000_TSC_Vertical_5_Joystick_Down')
