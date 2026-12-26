@@ -1,0 +1,165 @@
+maker: Working Title
+name: G3000
+
+# The G3000's touchscreens and softkeys. The knobs beside a touchscreen are in a module of their
+# own, because upright and wide touchscreens have different ones.
+#
+# An aircraft has one or two PFDs, one MFD, and any number of touchscreens. The ones it doesn't have
+# do nothing here, so a sixth touchscreen only needs its line under displays.
+displays:
+  - WTG3000_GTC_1
+  - WTG3000_GTC_2
+  - WTG3000_GTC_3
+  - WTG3000_GTC_4
+  - WTG3000_GTC_5
+
+state:
+  # ═══ PFD 1 Softkeys ═════════════════════════════════════════════════════════════════════════════
+  g3000_softkey_1_pfd_1:
+    name: G3000 PFD 1 Softkey 1
+    on: H('AS3000_PFD_1_SOFTKEYS_1')
+    write: B('AS3000_PFD_1_SOFTKEY_1_Push')
+  g3000_softkey_2_pfd_1:
+    name: G3000 PFD 1 Softkey 2
+    on: H('AS3000_PFD_1_SOFTKEYS_2')
+    write: B('AS3000_PFD_1_SOFTKEY_2_Push')
+  g3000_softkey_3_pfd_1:
+    name: G3000 PFD 1 Softkey 3
+    on: H('AS3000_PFD_1_SOFTKEYS_3')
+    write: B('AS3000_PFD_1_SOFTKEY_3_Push')
+  g3000_softkey_4_pfd_1:
+    name: G3000 PFD 1 Softkey 4
+    on: H('AS3000_PFD_1_SOFTKEYS_4')
+    write: B('AS3000_PFD_1_SOFTKEY_4_Push')
+  g3000_softkey_5_pfd_1:
+    name: G3000 PFD 1 Softkey 5
+    on: H('AS3000_PFD_1_SOFTKEYS_5')
+    write: B('AS3000_PFD_1_SOFTKEY_5_Push')
+  g3000_softkey_6_pfd_1:
+    name: G3000 PFD 1 Softkey 6
+    on: H('AS3000_PFD_1_SOFTKEYS_6')
+    write: B('AS3000_PFD_1_SOFTKEY_6_Push')
+  g3000_softkey_7_pfd_1:
+    name: G3000 PFD 1 Softkey 7
+    on: H('AS3000_PFD_1_SOFTKEYS_7')
+    write: B('AS3000_PFD_1_SOFTKEY_7_Push')
+  g3000_softkey_8_pfd_1:
+    name: G3000 PFD 1 Softkey 8
+    on: H('AS3000_PFD_1_SOFTKEYS_8')
+    write: B('AS3000_PFD_1_SOFTKEY_8_Push')
+  g3000_softkey_9_pfd_1:
+    name: G3000 PFD 1 Softkey 9
+    on: H('AS3000_PFD_1_SOFTKEYS_9')
+    write: B('AS3000_PFD_1_SOFTKEY_9_Push')
+  g3000_softkey_10_pfd_1:
+    name: G3000 PFD 1 Softkey 10
+    on: H('AS3000_PFD_1_SOFTKEYS_10')
+    write: B('AS3000_PFD_1_SOFTKEY_10_Push')
+  g3000_softkey_11_pfd_1:
+    name: G3000 PFD 1 Softkey 11
+    on: H('AS3000_PFD_1_SOFTKEYS_11')
+    write: B('AS3000_PFD_1_SOFTKEY_11_Push')
+  g3000_softkey_12_pfd_1:
+    name: G3000 PFD 1 Softkey 12
+    on: H('AS3000_PFD_1_SOFTKEYS_12')
+    write: B('AS3000_PFD_1_SOFTKEY_12_Push')
+
+  # ═══ PFD 2 Softkeys ═════════════════════════════════════════════════════════════════════════════
+  g3000_softkey_1_pfd_2:
+    name: G3000 PFD 2 Softkey 1
+    on: H('AS3000_PFD_2_SOFTKEYS_1')
+    write: B('AS3000_PFD_2_SOFTKEY_1_Push')
+  g3000_softkey_2_pfd_2:
+    name: G3000 PFD 2 Softkey 2
+    on: H('AS3000_PFD_2_SOFTKEYS_2')
+    write: B('AS3000_PFD_2_SOFTKEY_2_Push')
+  g3000_softkey_3_pfd_2:
+    name: G3000 PFD 2 Softkey 3
+    on: H('AS3000_PFD_2_SOFTKEYS_3')
+    write: B('AS3000_PFD_2_SOFTKEY_3_Push')
+  g3000_softkey_4_pfd_2:
+    name: G3000 PFD 2 Softkey 4
+    on: H('AS3000_PFD_2_SOFTKEYS_4')
+    write: B('AS3000_PFD_2_SOFTKEY_4_Push')
+  g3000_softkey_5_pfd_2:
+    name: G3000 PFD 2 Softkey 5
+    on: H('AS3000_PFD_2_SOFTKEYS_5')
+    write: B('AS3000_PFD_2_SOFTKEY_5_Push')
+  g3000_softkey_6_pfd_2:
+    name: G3000 PFD 2 Softkey 6
+    on: H('AS3000_PFD_2_SOFTKEYS_6')
+    write: B('AS3000_PFD_2_SOFTKEY_6_Push')
+  g3000_softkey_7_pfd_2:
+    name: G3000 PFD 2 Softkey 7
+    on: H('AS3000_PFD_2_SOFTKEYS_7')
+    write: B('AS3000_PFD_2_SOFTKEY_7_Push')
+  g3000_softkey_8_pfd_2:
+    name: G3000 PFD 2 Softkey 8
+    on: H('AS3000_PFD_2_SOFTKEYS_8')
+    write: B('AS3000_PFD_2_SOFTKEY_8_Push')
+  g3000_softkey_9_pfd_2:
+    name: G3000 PFD 2 Softkey 9
+    on: H('AS3000_PFD_2_SOFTKEYS_9')
+    write: B('AS3000_PFD_2_SOFTKEY_9_Push')
+  g3000_softkey_10_pfd_2:
+    name: G3000 PFD 2 Softkey 10
+    on: H('AS3000_PFD_2_SOFTKEYS_10')
+    write: B('AS3000_PFD_2_SOFTKEY_10_Push')
+  g3000_softkey_11_pfd_2:
+    name: G3000 PFD 2 Softkey 11
+    on: H('AS3000_PFD_2_SOFTKEYS_11')
+    write: B('AS3000_PFD_2_SOFTKEY_11_Push')
+  g3000_softkey_12_pfd_2:
+    name: G3000 PFD 2 Softkey 12
+    on: H('AS3000_PFD_2_SOFTKEYS_12')
+    write: B('AS3000_PFD_2_SOFTKEY_12_Push')
+
+  # ═══ MFD Softkeys ═══════════════════════════════════════════════════════════════════════════════
+  g3000_softkey_1_mfd:
+    name: G3000 MFD Softkey 1
+    on: H('AS3000_MFD_SOFTKEYS_1')
+    write: B('AS3000_MFD_1_SOFTKEY_1_Push')
+  g3000_softkey_2_mfd:
+    name: G3000 MFD Softkey 2
+    on: H('AS3000_MFD_SOFTKEYS_2')
+    write: B('AS3000_MFD_1_SOFTKEY_2_Push')
+  g3000_softkey_3_mfd:
+    name: G3000 MFD Softkey 3
+    on: H('AS3000_MFD_SOFTKEYS_3')
+    write: B('AS3000_MFD_1_SOFTKEY_3_Push')
+  g3000_softkey_4_mfd:
+    name: G3000 MFD Softkey 4
+    on: H('AS3000_MFD_SOFTKEYS_4')
+    write: B('AS3000_MFD_1_SOFTKEY_4_Push')
+  g3000_softkey_5_mfd:
+    name: G3000 MFD Softkey 5
+    on: H('AS3000_MFD_SOFTKEYS_5')
+    write: B('AS3000_MFD_1_SOFTKEY_5_Push')
+  g3000_softkey_6_mfd:
+    name: G3000 MFD Softkey 6
+    on: H('AS3000_MFD_SOFTKEYS_6')
+    write: B('AS3000_MFD_1_SOFTKEY_6_Push')
+  g3000_softkey_7_mfd:
+    name: G3000 MFD Softkey 7
+    on: H('AS3000_MFD_SOFTKEYS_7')
+    write: B('AS3000_MFD_1_SOFTKEY_7_Push')
+  g3000_softkey_8_mfd:
+    name: G3000 MFD Softkey 8
+    on: H('AS3000_MFD_SOFTKEYS_8')
+    write: B('AS3000_MFD_1_SOFTKEY_8_Push')
+  g3000_softkey_9_mfd:
+    name: G3000 MFD Softkey 9
+    on: H('AS3000_MFD_SOFTKEYS_9')
+    write: B('AS3000_MFD_1_SOFTKEY_9_Push')
+  g3000_softkey_10_mfd:
+    name: G3000 MFD Softkey 10
+    on: H('AS3000_MFD_SOFTKEYS_10')
+    write: B('AS3000_MFD_1_SOFTKEY_10_Push')
+  g3000_softkey_11_mfd:
+    name: G3000 MFD Softkey 11
+    on: H('AS3000_MFD_SOFTKEYS_11')
+    write: B('AS3000_MFD_1_SOFTKEY_11_Push')
+  g3000_softkey_12_mfd:
+    name: G3000 MFD Softkey 12
+    on: H('AS3000_MFD_SOFTKEYS_12')
+    write: B('AS3000_MFD_1_SOFTKEY_12_Push')
