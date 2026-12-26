@@ -51,6 +51,28 @@
           "lines": 1546
         }
       ]
+    },
+    {
+      "path": "aircraft/fsreborn-phenom-300e",
+      "bundles": [
+        {
+          "level": 1,
+          "hash": "437af620f249e980cbb5eaa80b141b45cc3197015354a75c14a14a1ad92d0448",
+          "published": "2026-12-26T12:51:28Z",
+          "variants": [
+            "fsreborn_phenom300e"
+          ],
+          "maker": "FS Reborn",
+          "name": "Phenom 300E",
+          "status": "partial"
+        }
+      ],
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 1730
+        }
+      ]
     }
   ],
   "modules": [
