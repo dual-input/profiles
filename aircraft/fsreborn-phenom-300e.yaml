@@ -1,0 +1,1789 @@
+maker: FS Reborn
+name: Phenom 300E
+status: partial
+
+aircraft:
+  variants:
+    base: fsreborn_phenom300e
+
+import:
+  - fuel
+  - payload
+  - workingtitle_g3000
+  - workingtitle_gtc_vertical
+
+displays:
+  - CabinManagement
+
+checklist:
+  failures:
+    name: Failures
+    value: Off
+    description: Turn them all off on the tablet's Realism page, as they don't sync.
+
+state:
+  # ═══ Flight Controls ════════════════════════════════════════════════════════════════════════════
+
+  # ── Throttles ───────────────────────────────────────────────────────────────────────────────────
+  # Read the G3000's own lever variable, because the sim's lever position stays at 0 with the
+  # engines off.
+  throttle_1:
+    name: Throttle 1
+    read: L('WT_Virtual_Throttle_Lever_Pos_1')
+    tolerance: 0.005
+    write: K('THROTTLE1_SET', Math.round(value * 16384))
+    owner: pilot_flying
+  throttle_2:
+    name: Throttle 2
+    read: L('WT_Virtual_Throttle_Lever_Pos_2')
+    tolerance: 0.005
+    write: K('THROTTLE2_SET', Math.round(value * 16384))
+    owner: pilot_flying
+
+  # ── Flaps, Speed Brake ──────────────────────────────────────────────────────────────────────────
+  flaps:
+    name: Flaps
+    read: A('FLAPS HANDLE PERCENT', 'Position 16k')
+    write: B('HANDLING_FLAPS_Set')
+  speed_brake:
+    name: Speed Brake
+    read: L('FSR_300E_SPOILERS_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_SPOILERS_Set')
+
+  # ── Trims ───────────────────────────────────────────────────────────────────────────────────────
+  # Only the pilot flying's trims sync, because the other cockpit's autopilot trims an aircraft it
+  # can't move.
+  pitch_trim:
+    name: Pitch Trim
+    read: A('ELEVATOR TRIM PCT', 'Position 16k')
+    tolerance: 10
+    write: K('ELEVATOR_TRIM_SET')
+    owner: pilot_flying
+  roll_trim:
+    name: Roll Trim
+    read: A('AILERON TRIM PCT', 'Percent')
+    tolerance: 0.05
+    write: A('AILERON TRIM PCT', 'Percent')
+    owner: pilot_flying
+  yaw_trim:
+    name: Yaw Trim
+    read: A('RUDDER TRIM PCT', 'Percent')
+    tolerance: 0.05
+    write: A('RUDDER TRIM PCT', 'Percent')
+    owner: pilot_flying
+
+  # ═══ Altimeters ═════════════════════════════════════════════════════════════════════════════════
+
+  # ── Pilot ───────────────────────────────────────────────────────────────────────────────────────
+  altimeter_pilot:
+    name: Altimeter Pilot
+    read: A('KOHLSMAN SETTING MB:1', 'Millibars')
+    tolerance: 0.1
+    write: |
+      (value) => {
+        if (state.altimeter_pilot_std === 1) {
+          // On STD the pressure is 1013.25 already, so any other one means STD is off.
+          if (value === 1013.25) {
+            return
+          }
+          write(L('XMLVAR_Baro1_ForcedToSTD'), 0)
+        }
+        write(K('KOHLSMAN_SET', Math.round(value * 16), 1))
+      }
+  altimeter_pilot_std:
+    name: Altimeter Pilot STD
+    read: L('XMLVAR_Baro1_ForcedToSTD')
+    write: |
+      (value) => {
+        if (value === 1) {
+          // Set 1013.25 before STD, because on STD the event would change the preset.
+          write(K('KOHLSMAN_SET', 16212, 1))
+          wait('250ms')
+        }
+        write(L('XMLVAR_Baro1_ForcedToSTD'), value)
+      }
+  altimeter_pilot_preset:
+    name: Altimeter Pilot Preset
+    read: L('XMLVAR_Baro1_SavedPressure')
+    tolerance: 1
+    write: L('XMLVAR_Baro1_SavedPressure')
+  altimeter_pilot_knob_anim:
+    name: Altimeter Pilot Knob Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_1_1:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_1_1:_KnobAnimVar')
+  altimeter_pilot_push_anim:
+    name: Altimeter Pilot Push Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_1_1:_PushAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_1_1:_PushAnimVar')
+
+  # ── Copilot ─────────────────────────────────────────────────────────────────────────────────────
+  altimeter_copilot:
+    name: Altimeter Copilot
+    read: A('KOHLSMAN SETTING MB:2', 'Millibars')
+    tolerance: 0.1
+    write: |
+      (value) => {
+        if (state.altimeter_copilot_std === 1) {
+          // On STD the pressure is 1013.25 already, so any other one means STD is off.
+          if (value === 1013.25) {
+            return
+          }
+          write(L('XMLVAR_Baro2_ForcedToSTD'), 0)
+        }
+        write(K('KOHLSMAN_SET', Math.round(value * 16), 2))
+      }
+  altimeter_copilot_std:
+    name: Altimeter Copilot STD
+    read: L('XMLVAR_Baro2_ForcedToSTD')
+    write: |
+      (value) => {
+        if (value === 1) {
+          // Set 1013.25 before STD, because on STD the event would change the preset.
+          write(K('KOHLSMAN_SET', 16212, 2))
+          wait('250ms')
+        }
+        write(L('XMLVAR_Baro2_ForcedToSTD'), value)
+      }
+  altimeter_copilot_preset:
+    name: Altimeter Copilot Preset
+    read: L('XMLVAR_Baro2_SavedPressure')
+    tolerance: 1
+    write: L('XMLVAR_Baro2_SavedPressure')
+  altimeter_copilot_knob_anim:
+    name: Altimeter Copilot Knob Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_2_2:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_2_2:_KnobAnimVar')
+  altimeter_copilot_push_anim:
+    name: Altimeter Copilot Push Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_2_2:_PushAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_2_2:_PushAnimVar')
+
+  # ── Standby ─────────────────────────────────────────────────────────────────────────────────────
+  altimeter_standby:
+    name: Altimeter Standby
+    read: A('KOHLSMAN SETTING MB:3', 'Millibars')
+    tolerance: 0.1
+    write: K('KOHLSMAN_SET', Math.round(value * 16), 3)
+  altimeter_standby_std:
+    name: Altimeter Standby STD Button
+    read: L('FSR_300E_PUSH_STD_3_IsDown')
+    write: B('FSR_GENERIC_AUTOPILOT_KNOB_BARO_3_PUSH_3_Set')
+  altimeter_standby_knob_anim:
+    name: Altimeter Standby Knob Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_3_3:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_BARO_3_3:_KnobAnimVar')
+  standby_brightness:
+    name: Standby Brightness
+    read: L('FSR_300E_Stndby_Ilumination')
+    write: L('FSR_300E_Stndby_Ilumination')
+  standby_plus_anim:
+    name: Standby Plus Button Anim
+    on: L('FSR_300E_Stndby_Plus_IsDown')
+    write: |
+      () => {
+        // Play only the press, because a held button would change the brightness here too.
+        write(O('STNBY_INST:STNDBY_PLUS:AnimGoingForward'), 1)
+        write(L('FSR_300E_Stndby_Plus'), 0.01)
+      }
+  standby_minus_anim:
+    name: Standby Minus Button Anim
+    on: L('FSR_300E_Stndby_Minus_IsDown')
+    write: |
+      () => {
+        // Play only the press, because a held button would change the brightness here too.
+        write(O('STNBY_INST:STNDBY_MINUS:AnimGoingForward'), 1)
+        write(L('FSR_300E_Stndby_Minus'), 0.01)
+      }
+
+  # ═══ Lights ═════════════════════════════════════════════════════════════════════════════════════
+  lights_landing_taxi:
+    name: Landing/Taxi Lights
+    read: L('FSR_300E_LANDING_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_LDGTAXI_LIGHT_Set')
+  lights_nav:
+    name: Nav Lights
+    read: A('LIGHT NAV:1', 'Bool')
+    write: B('LIGHTING_NAV_1_Set')
+  lights_strobe:
+    name: Strobe Lights
+    read: A('LIGHT STROBE:1', 'Bool')
+    write: B('LIGHTING_STROBE_1_Set')
+  lights_wing_inspection:
+    name: Wing Inspection Light
+    read: A('LIGHT WING:1', 'Bool')
+    write: B('LIGHTING_WING_1_Set')
+  lights_panel_dimmer:
+    name: Panel Lights Dimmer
+    read: L('FSR_300E_COCKPITPANEL_KNOB_POS')
+    write: L('FSR_300E_COCKPITPANEL_KNOB_POS')
+  lights_cabin_knob:
+    name: Cabin Lights Knob
+    read: L('FSR_300E_CABINLIGHTS_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOB_CABINLIGHTS_Set')
+  lights_emergency:
+    name: Emergency Lights
+    read: L('FSR_300E_ELECTRICAL_EMERLIGHTS')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_EMERLIGHTS_Set')
+  # The click spot is under the autopilot panel.
+  lights_flood:
+    name: Flood Lights
+    read: L('FSR_300E_PANELS_LED_ON')
+    write: B('FSR_GENERIC_PANELS_LED_CENTER_Set')
+
+  # ═══ Flight Control Panel ═══════════════════════════════════════════════════════════════════════
+
+  # ── Buttons ─────────────────────────────────────────────────────────────────────────────────────
+  # On and off events instead of a press, because the autopilot also turns on the yaw damper, and
+  # the yoke button turns both off.
+  ap:
+    name: AP
+    read: A('AUTOPILOT MASTER', 'Bool') # @test Does switching it off lag while it trims
+    write: |
+      (value) => {
+        if (value) {
+          write(K('AUTOPILOT_ON'))
+        } else {
+          // The AP button sends this too when it switches the autopilot off.
+          write(H('Generic_Autopilot_Manual_Off'))
+          write(K('AUTOPILOT_OFF'))
+        }
+      }
+  ap_button_anim:
+    name: AP Button Anim
+    on: O('AUTOPILOT_PANEL:AUTOPILOT_PUSH_AUTOPILOT_1:_ButtonAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_PUSH_AUTOPILOT_1:_ButtonAnimVar')
+  ap_yd:
+    name: YD
+    read: A('AUTOPILOT YAW DAMPER', 'Bool')
+    write: |
+      (value) => {
+        write(value ? K('YAW_DAMPER_ON') : K('YAW_DAMPER_OFF'))
+      }
+  ap_yd_button_anim:
+    name: YD Button Anim
+    on: O('AUTOPILOT_PANEL:AUTOPILOT_PUSH_YAWDAMPER_1:_ButtonAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_PUSH_YAWDAMPER_1:_ButtonAnimVar')
+  ap_fd_pilot:
+    name: FD Pilot
+    read: A('AUTOPILOT FLIGHT DIRECTOR ACTIVE:1', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_FD_1_MODE_Toggle')
+  ap_fd_copilot:
+    name: FD Copilot
+    read: A('AUTOPILOT FLIGHT DIRECTOR ACTIVE:2', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_FD_2_MODE_Toggle')
+  ap_hdg:
+    name: HDG
+    read: A('AUTOPILOT HEADING LOCK', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_HEADING_MODE_Toggle')
+  ap_nav:
+    name: NAV
+    read: L('WTAP_Garmin_Nav_Mode_On')
+    write:
+      toggle: B('AUTOPILOT_NAV_MODE_Toggle') # @test Arms and captures in both cockpits
+  ap_apr:
+    name: APR
+    read: L('WTAP_Garmin_Approach_Mode_On')
+    write:
+      toggle: B('AUTOPILOT_APPROACH_BUTTON_Toggle') # @test Arms and captures in both cockpits
+  ap_bank:
+    name: BANK
+    read: A('AUTOPILOT MAX BANK ID', 'Number')
+    write: B('AUTOPILOT_BANK_BUTTON_Set') # @test Switches by itself at 25,000 ft
+  ap_alt:
+    name: ALT
+    read: A('AUTOPILOT ALTITUDE LOCK', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_ALTITUDE_BUTTON_Toggle') # @test Stays on when it levels off by itself
+  ap_vs:
+    name: VS
+    read: A('AUTOPILOT VERTICAL HOLD', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_VS_MODE_Toggle')
+  ap_flc:
+    name: FLC
+    read: A('AUTOPILOT FLIGHT LEVEL CHANGE', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_FLC_BUTTON_Toggle') # @test Turns on in both cockpits
+  ap_vnv:
+    name: VNV
+    read: L('XMLVAR_VNAVButtonValue')
+    write:
+      toggle: B('AUTOPILOT_VNAV_MODE_Toggle') # @test Follows a descent in a flight plan
+  autothrottle:
+    name: Autothrottle
+    read: L('FSR_300E_PUSH_AT_ACTIVE')
+    write:
+      toggle: B('FSR_GENERIC_AUTOPILOT_PUSH_CSC_1_Set', 1) # @test Turns on above 400 ft, without OVRD in the other cockpit
+  ap_cpl_button:
+    name: CPL Button
+    read: L('FSR_300E_PUSH_CPL_IsDown')
+    write: B('FSR_GENERIC_AUTOPILOT_PUSH_CPL_1_Set')
+  ap_toga:
+    name: TO/GA
+    on: K('AUTO_THROTTLE_TO_GA') # @test Go-around
+    write: |
+      () => {
+        write(K('AUTO_THROTTLE_TO_GA'))
+        // Play the button's press and its click.
+        write(O('TOGA:ENGINE_PUSH_TOGA_1:_ButtonAnimVar'), 1)
+      }
+
+  # ── Heading, Altitude, Vertical Speed ───────────────────────────────────────────────────────────
+  ap_heading:
+    name: Selected Heading
+    read: A('AUTOPILOT HEADING LOCK DIR:1', 'Degrees')
+    tolerance: 0.5
+    write: K('HEADING_BUG_SET', Math.round(value), 1)
+  ap_heading_knob_anim:
+    name: Heading Knob Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_HEADING_1:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_HEADING_1:_KnobAnimVar')
+  ap_heading_push_anim:
+    name: Heading Push Anim
+    on: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_HEADING_1:_PushAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_HEADING_1:_PushAnimVar')
+  ap_altitude:
+    name: Selected Altitude
+    read: A('AUTOPILOT ALTITUDE LOCK VAR:1', 'Feet')
+    tolerance: 1
+    write: A('AUTOPILOT ALTITUDE LOCK VAR:1', 'Feet')
+  ap_altitude_knob_anim:
+    name: Altitude Knob Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_ALTITUDE_1:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_ALTITUDE_1:_KnobAnimVar')
+  ap_vertical_speed:
+    name: Selected Vertical Speed
+    read: A('AUTOPILOT VERTICAL HOLD VAR:1', 'Feet per minute')
+    tolerance: 10
+    write: K('AP_VS_VAR_SET_ENGLISH', Math.round(value), 1)
+  # An event, because the pitch target moves by itself in every other mode.
+  ap_pitch:
+    name: Selected Pitch
+    on: K('AP_PITCH_REF_SET')
+    write: K('AP_PITCH_REF_SET')
+  ap_vertical_speed_wheel_anim:
+    name: Vertical Speed Wheel Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_VERTICALSPEED_1:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_VERTICALSPEED_1:_KnobAnimVar')
+
+  # ── Speed ───────────────────────────────────────────────────────────────────────────────────────
+  ap_speed_manual:
+    name: Speed FMS/MAN
+    read: L('XMLVAR_SpeedIsManuallySet')
+    write: B('AUTOPILOT_SPEED_MODE_Set')
+  ap_speed_in_mach:
+    name: Speed in Mach
+    read: A('AUTOPILOT MANAGED SPEED IN MACH', 'Bool')
+    write:
+      toggle: B('AUTOPILOT_SPEEDMACH_MODE_Push') # @test Switches by itself at 29,000 ft in MAN
+  # Only the one in use is written, because the aircraft works the other one out from it, and both
+  # in FMS.
+  ap_speed:
+    name: Selected Airspeed
+    read: A('AUTOPILOT AIRSPEED HOLD VAR:1', 'Knots') # @test Still syncs after a long climb in Mach
+    tolerance: 1
+    write: |
+      (value) => {
+        if (state.ap_speed_manual && !state.ap_speed_in_mach) {
+          write(K('AP_SPD_VAR_SET', Math.round(value), 1))
+        } else {
+          expect(state.ap_speed)
+        }
+      }
+  ap_mach:
+    name: Selected Mach
+    read: A('AUTOPILOT MACH HOLD VAR:1', 'Mach') # @test Syncs in a climb in Mach
+    tolerance: 0.008
+    write: |
+      (value) => {
+        if (state.ap_speed_manual && state.ap_speed_in_mach) {
+          write(K('AP_MACH_VAR_SET', Math.round(value * 100), 1))
+        } else {
+          expect(state.ap_mach)
+        }
+      }
+  ap_speed_knob_anim:
+    name: Speed Knob Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_INNER_SPEED:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_INNER_SPEED:_KnobAnimVar')
+
+  # ── Courses ─────────────────────────────────────────────────────────────────────────────────────
+  # Which course a knob turns depends on that PFD's source, so all three sync.
+  course_nav_1:
+    name: Course NAV 1
+    read: A('NAV OBS:1', 'Degrees')
+    tolerance: 0.5
+    write: K('VOR1_SET', Math.round(value))
+  course_nav_2:
+    name: Course NAV 2
+    read: A('NAV OBS:2', 'Degrees')
+    tolerance: 0.5
+    write: K('VOR2_SET', Math.round(value))
+  course_gps:
+    name: Course GPS
+    read: A('GPS OBS VALUE', 'Degrees')
+    tolerance: 0.5
+    write: K('GPS_OBS_SET', Math.round(value))
+  course_pilot_knob_anim:
+    name: Course Pilot Knob Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_COURSE_1_1:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_COURSE_1_1:_KnobAnimVar')
+  course_pilot_push_anim:
+    name: Course Pilot Push Anim
+    on: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_COURSE_1_1:_PushAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_COURSE_1_1:_PushAnimVar')
+  course_copilot_knob_anim:
+    name: Course Copilot Knob Anim
+    read: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_COURSE_2_1:_KnobAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_COURSE_2_1:_KnobAnimVar')
+  course_copilot_push_anim:
+    name: Course Copilot Push Anim
+    on: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_COURSE_2_1:_PushAnimVar')
+    write: O('AUTOPILOT_PANEL:AUTOPILOT_KNOB_COURSE_2_1:_PushAnimVar')
+
+  # ═══ Yoke ═══════════════════════════════════════════════════════════════════════════════════════
+  yoke_ap_disconnect:
+    name: Yoke AP Disconnect
+    read: L('FSR_300E_PUSH_AP_DISCONNECT_IsDown')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_AP_DISCONNECT_PILOT_Set')
+  yoke_cws:
+    name: Yoke CWS
+    read: L('FSR_300E_PUSH_AP_CWS_IsDown')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_CWS_PILOT_Set') # @test Hand-fly with it held
+  yoke_chrono:
+    name: Yoke Chrono
+    read: L('FSR_300E_PUSH_CHRONO_IsDown')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_CHRONO_PILOT_Set')
+
+  # ═══ Left Side Controls ═════════════════════════════════════════════════════════════════════════
+
+  # ── Test ────────────────────────────────────────────────────────────────────────────────────────
+  test_button:
+    name: Test Button
+    read: L('FSR_300E_TESTPANEL_SWITCH_ON_IsDown')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_TEST_Set')
+  test_selection:
+    name: Test Selection
+    read: L('FSR_300E_TESTPANEL_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOB_TEST_Set')
+
+  # ── Pneumatic ───────────────────────────────────────────────────────────────────────────────────
+  bleed_1:
+    name: Bleed 1
+    read: L('FSR_300E_SWITCH_BLEED1_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_BLEED1_Set')
+  bleed_2:
+    name: Bleed 2
+    read: L('FSR_300E_SWITCH_BLEED2_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_BLEED2_Set')
+  xbleed:
+    name: Xbleed
+    read: L('FSR_300E_XBLEED_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOB_XBLEED_Set')
+
+  # ── Electrical ──────────────────────────────────────────────────────────────────────────────────
+  gen_1_switch:
+    name: Generator 1
+    read: B('ELECTRICAL_Alternator_1')
+    write: B('ELECTRICAL_ALTERNATOR_1_Set')
+  gen_2_switch:
+    name: Generator 2
+    read: B('ELECTRICAL_Alternator_2')
+    write: B('ELECTRICAL_ALTERNATOR_2_Set')
+  gpu_switch:
+    name: GPU
+    read: L('FSR_300E_GPU_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_GPU_Set')
+  bus_tie:
+    name: Bus Tie
+    read: L('FSR_300E_BUSTIE_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_BUSTIE_Set')
+  battery_1:
+    name: Battery 1
+    read: L('FSR_300E_BATTERY_1_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_BATTERY_MASTER_1_Set')
+  battery_2:
+    name: Battery 2
+    read: L('FSR_300E_BATTERY_2_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_BATTERY_MASTER_2_Set')
+  emergency_power_cover:
+    name: Emergency Power Cover
+    read: L('FSR_300E_EMERGENCYU_SWITCH_ON_Cover')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_EMERGENCY_COVER_Set')
+  emergency_power_switch:
+    name: Emergency Power Switch
+    read: L('FSR_300E_EMERGENCY_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_EMERGENCY_Set')
+
+  # ── Oxygen ──────────────────────────────────────────────────────────────────────────────────────
+  oxygen_knob:
+    name: Oxygen Knob
+    read: L('FSR_300E_OXYGEN_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOB_OXYGEN_CTRL_Set')
+  oxygen_cutout:
+    name: Oxygen Cutout
+    read: L('FSR_300E_OXYGEN_LEVER_POS')
+    write: B('FSR_GENERIC_LEVER_OXYGEN_CUTOUT_Set')
+
+  # ── FCE Reset ───────────────────────────────────────────────────────────────────────────────────
+  fce_reset:
+    name: FCE Reset Button
+    read: L('FSR_300E_FCERESET_BUTTON')
+    write: L('FSR_300E_FCERESET_BUTTON')
+  fce_reset_held:
+    name: FCE Reset Button Held
+    read: L('FSR_300E_FCERESET_BUTTON_IsDown')
+    write: B('FSR_GENERIC_ELECTRICAL_BUTTON_FCE_RESET_Set')
+  fce_reset_knob:
+    name: FCE REset Knob
+    read: L('FSR_300E_FCERESET_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOB_FCE_RESET_Set')
+
+  # ── IFE & Mask Mic ──────────────────────────────────────────────────────────────────────────────
+  mask_mic_pilot:
+    name: Mask Mic Pilot
+    read: L('FSR_300E_PILOT_MASCKMIC_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PILOTMASK_Set')
+  ife_ctr:
+    name: IFE Switch
+    read: L('FSR_300E_IFE_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_IFE_Set')
+
+  # ═══ Right Side Controls ════════════════════════════════════════════════════════════════════════
+  mask_mic_copilot:
+    name: Mask Mic Coilot
+    read: L('FSR_300E_COPILOT_MASCKMIC_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_COPILOTMASK_Set')
+
+  # ═══ Subpanel ═══════════════════════════════════════════════════════════════════════════════════
+
+  # ── Fuel ────────────────────────────────────────────────────────────────────────────────────────
+  fuel_pump_1:
+    name: Fuel Pump 1
+    read: L('FSR_300E_FUEL_PUMP1_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_FUEL_PUMP1_Set')
+  fuel_xfeed:
+    name: Fuel Xfeed
+    read: L('FSR_300E_FUELXFEED_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOB_FUELXFEED_Set')
+  fuel_pump_2:
+    name: Fuel Pump 2
+    read: L('FSR_300E_FUEL_PUMP2_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_FUEL_PUMP2_Set')
+
+  # ── Pusher ──────────────────────────────────────────────────────────────────────────────────────
+  pusher_cutout:
+    name: Pusher Cutout
+    read: L('FSR_300E_PUSHER_CUTOUT_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PUSHERCUTOUT_Set')
+
+  # ── Hydraulic Pump ──────────────────────────────────────────────────────────────────────────────
+  hydraulic_pump_sov_1:
+    name: Hydraulic Pump SOV 1
+    read: L('FSR_300E_HYD_SOV1_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_HYD_SOV1_Set')
+  hydraulic_pump_sov_2:
+    name: Hydraulic Pump SOV 2
+    read: L('FSR_300E_HYD_SOV2_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_HYD_SOV2_Set')
+
+  # ── ELT ─────────────────────────────────────────────────────────────────────────────────────────
+  elt:
+    name: ELT
+    read: L('FSR_300E_ELT_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_ELT_Set')
+
+  # ── Signs / Outlet ──────────────────────────────────────────────────────────────────────────────
+  signs_outlet:
+    name: Signs / Outlet
+    read: L('FSR_300E_PAX_SWITCH_SETTING')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PAXSIGNS_Set')
+
+  # ── Heating ─────────────────────────────────────────────────────────────────────────────────────
+  windshield_heat_1:
+    name: Windshield Heat 1
+    read: L('FSR_300E_WSHIELD1_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_WSHIELD1_Set')
+  windshield_heat_2:
+    name: Windshield Heat 2
+    read: L('FSR_300E_WSHIELD2_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_WSHIELD2_Set')
+  ads_probes:
+    name: ADS Probes
+    read: L('FSR_300E_OADSPROBES_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOB_ADSPROBES_Set')
+
+  # ── Ice Protection ──────────────────────────────────────────────────────────────────────────────
+  engine_anti_ice_1:
+    name: Engine Anti-Ice 1
+    read: L('FSR_300E_ENG_1_ICE_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_ENG1_ANTICE_Set')
+  engine_anti_ice_2:
+    name: Engine Anti-Ice 2
+    read: L('FSR_300E_ENG_2_ICE_SWITCH_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_ENG2_ANTICE_Set')
+  wingstab_anti_ice:
+    name: Wingstab Anti-Ice
+    read: L('FSR_300E_WINGSTAB_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_WINGSTAB_ANTICE_Set')
+
+  # ── Landing Gear ────────────────────────────────────────────────────────────────────────────────
+  gear_lever:
+    name: Gear Lever
+    read: L('LANDING_GEAR_Gear')
+    write: B('LANDING_GEAR_GEAR_Set')
+  gear_downlock_release:
+    name: Gear Downlock Release
+    read: L('FSR_300E_DNLock_SWITCH_IsDown')
+    write: B('FSR_GENERIC_GEARL_SWITCH_DNLOCK_Set')
+  gear_warning_inhibit:
+    name: Gear Warning Inhibit
+    read: L('FSR_300E_GearHornInhib_SWITCH_IsDown')
+    write: B('FSR_GENERIC_GEARL_SWITCH_WARNINHIB_Set')
+
+  # ── Pressurization ──────────────────────────────────────────────────────────────────────────────
+  pressurization_mode:
+    name: Pressurization Mode
+    read: L('FSR_300E_PRESSMODE_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PRESSMODE_Set')
+  cabin_altitude:
+    name: Cabin Altitude
+    read: L('FSR_300E_CABIN_ALTITUDE_SET_SWITCH')
+    write: L('FSR_300E_CABIN_ALTITUDE_SET_SWITCH')
+  cabin_altitude_held:
+    name: Cabin Altitude Switch Held
+    read: L('FSR_300E_CABIN_ALTITUDE_SET_SWITCH_HELD')
+    write: L('FSR_300E_CABIN_ALTITUDE_SET_SWITCH_HELD')
+  cabin_altitude_switch_anim:
+    name: Cabin Altitude Switch Anim
+    read: O('AIRCON_PANEL:ELECTRICAL_SWITCH_CABINALT:SwitchState')
+    write: |
+      (value) => {
+        const held = value !== 1
+        // Put off the aircraft's own counting, because the value syncs in an entry of its own.
+        write(
+          O('AIRCON_PANEL:ELECTRICAL_SWITCH_CABINALT:XMLVAR_Repeat_StartTime'),
+          held ? 1000000000 : 0,
+        )
+        write(
+          O('AIRCON_PANEL:ELECTRICAL_SWITCH_CABINALT:XMLVAR_MomentarySwitch_IsHeld'),
+          held ? 1 : 0,
+        )
+        write(O('AIRCON_PANEL:ELECTRICAL_SWITCH_CABINALT:SwitchState'), value)
+      }
+  pressurization_dump_cover:
+    name: Pressurization Dump Cover
+    read: L('FSR_300E_PRESSDUMP_SWITCH_COVER')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PRESSDUMP_COVER_Set')
+  pressurization_dump:
+    name: Pressurization Dump
+    read: L('FSR_300E_PRESSDUMP_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PRESSDUMP_Set')
+
+  # ── Air Conditioning ────────────────────────────────────────────────────────────────────────────
+  ecs_knob:
+    name: ECS Knob
+    read: L('FSR_300E_ECS_KNOB_POS')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOB_ECS_Set')
+  air_conditioning_mode:
+    name: Air Conditioning Mode
+    read: L('FSR_300E_AIRCONMODE_SWITCH')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_AIRCONMODE_Set')
+  cockpit_fan:
+    name: Cockpit Fan
+    read: L('FSR_300E_COCKPIT_AIRCON_SPEED')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOBINNER_AIRCONFAN_Set')
+  cabin_fan:
+    name: Cabin Fan
+    read: L('FSR_300E_CABIN_AIRCON_SPEED')
+    write: B('FSR_GENERIC_ELECTRICAL_KNOBOUTTER_AIRCONFAN_Set')
+  cockpit_temperature:
+    name: Cockpit Temperature
+    read: L('FSR_300E_ECS_COCKPIT_TEMP_SET')
+    write: L('FSR_300E_ECS_COCKPIT_TEMP_SET')
+  cabin_temperature:
+    name: Cabin Temperature
+    read: L('FSR_300E_ECS_CABIN_TEMP_SET')
+    write: L('FSR_300E_ECS_CABIN_TEMP_SET')
+  manual_temperature:
+    name: Manual Temperature
+    read: L('FSR_300E_MANUAL_TMV_POSITION_1')
+    tolerance: 1
+    write: L('FSR_300E_MANUAL_TMV_POSITION_1')
+  manual_temperature_switch_anim:
+    name: Manual Temperature Switch Anim
+    read: O('AIRCON_PANEL:ELECTRICAL_SWITCH_CABINTEMP:SwitchState')
+    write: |
+      (value) => {
+        const held = value !== 1
+        // Put off the aircraft's own counting, because the value syncs in an entry of its own.
+        write(
+          O('AIRCON_PANEL:ELECTRICAL_SWITCH_CABINTEMP:XMLVAR_Repeat_StartTime'),
+          held ? 1000000000 : 0,
+        )
+        write(
+          O('AIRCON_PANEL:ELECTRICAL_SWITCH_CABINTEMP:XMLVAR_MomentarySwitch_IsHeld'),
+          held ? 1 : 0,
+        )
+        write(O('AIRCON_PANEL:ELECTRICAL_SWITCH_CABINTEMP:SwitchState'), value)
+      }
+
+  # ═══ Pedestal ═══════════════════════════════════════════════════════════════════════════════════
+
+  # ── Trims ───────────────────────────────────────────────────────────────────────────────────────
+  # The trims themselves are in Flight Controls. These only move the switches.
+  yaw_trim_switch_anim:
+    name: Yaw Trim Switch Anim
+    read: L('XMLVAR_RudderTrim_Switch_1')
+    write: |
+      (value) => {
+        const held = value !== 1
+        // A count this low stops the trimming, because the trim syncs in an entry of its own.
+        write(O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMYAW:_UPDATE_Count'), held ? -1000000000 : 0)
+        write(O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMYAW:XMLVAR_MomentarySwitch_IsHeld'), held ? 1 : 0)
+        write(O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMYAW:_TrimDelta'), 1 - value)
+        write(L('XMLVAR_RudderTrim_Switch_1'), value)
+      }
+  yaw_trim_reset_anim:
+    name: Yaw Trim Reset Anim
+    on: O('TRIM_PANEL:HANDLING_PUSH_RUDDERTRIM_RESET:_ButtonAnimVar')
+    write: O('TRIM_PANEL:HANDLING_PUSH_RUDDERTRIM_RESET:_ButtonAnimVar')
+  pitch_trim_switch_anim:
+    name: Pitch Trim Switch Anim
+    read: L('XMLVAR_ElevatorTrim_Switch_1')
+    write: |
+      (value) => {
+        const held = value !== 1
+        // A count this low stops the trimming, because the trim syncs in an entry of its own.
+        write(O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMPITCH:_UPDATE_Count'), held ? -1000000000 : 0)
+        write(
+          O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMPITCH:XMLVAR_MomentarySwitch_IsHeld'),
+          held ? 1 : 0,
+        )
+        write(O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMPITCH:_TrimDelta'), 1 - value)
+        write(L('XMLVAR_ElevatorTrim_Switch_1'), value)
+      }
+  roll_trim_knob_anim:
+    name: Roll Trim Knob Anim
+    read: L('XMLVAR_AileronTrim_Switch_1')
+    write: |
+      (value) => {
+        const held = value !== 1
+        // A count this low stops the trimming, because the trim syncs in an entry of its own.
+        write(O('TRIM_PANEL:ELECTRICAL_KNOB_TRIMROLL:_UPDATE_Count'), held ? -1000000000 : 0)
+        write(O('TRIM_PANEL:ELECTRICAL_KNOB_TRIMROLL:XMLVAR_MomentarySwitch_IsHeld'), held ? 1 : 0)
+        write(O('TRIM_PANEL:ELECTRICAL_KNOB_TRIMROLL:_TrimDelta'), 1 - value)
+        write(L('XMLVAR_AileronTrim_Switch_1'), value)
+      }
+  pitch_trim_backup:
+    name: Pitch Trim Backup
+    read: L('FSR_300E_SWITCH_PITCHBACKUP')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PITCHBACKUP_Set')
+  pitch_trim_backup_switch_anim:
+    name: Pitch Trim Backup Switch Anim
+    read: O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMPITCHBKP:SwitchState')
+    write: |
+      (value) => {
+        const held = value !== 1
+        // Put off the aircraft's own trimming, because the trim syncs in an entry of its own.
+        write(
+          O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMPITCHBKP:XMLVAR_Repeat_StartTime'),
+          held ? 1000000000 : 0,
+        )
+        write(
+          O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMPITCHBKP:XMLVAR_MomentarySwitch_IsHeld'),
+          held ? 1 : 0,
+        )
+        write(O('TRIM_PANEL:ELECTRICAL_SWITCH_TRIMPITCHBKP:SwitchState'), value)
+        write(L('FSR_300E_SWITCH_TRIMPITCHBKP'), value)
+      }
+
+  # ── Displays ────────────────────────────────────────────────────────────────────────────────────
+  pfd_1_mode:
+    name: PFD 1 Mode
+    read: L('FSR_300E_SWITCH_PFD_1_MODE')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PFD_1_MODE_Set')
+  pfd_2_mode:
+    name: PFD 2 Mode
+    read: L('FSR_300E_SWITCH_PFD_2_MODE')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_PFD_2_MODE_Set')
+
+  # ── Parking Brake & T/O Config ──────────────────────────────────────────────────────────────────
+  parking_brake:
+    name: Parking Brake
+    read: A('BRAKE PARKING POSITION', 'Bool')
+    write: B('LANDING_GEAR_PARKINGBRAKE_Set')
+  takeoff_config_button:
+    name: Takeoff Config Button
+    read: L('FSR_300E_TOCONFIG_SWITCH_IsDown')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_TOCONFIG_Set')
+
+  # ── Engine & Fire Extinguisher ──────────────────────────────────────────────────────────────────
+  engine_ignition_1:
+    name: Engine Ignition 1
+    read: L('FSR_300E_ENGINE_Ignition_1')
+    write: B('FSR_GENERIC_ENGINE_SWITCH_IGNITION_1_Set')
+  engine_ignition_2:
+    name: Engine Ignition 2
+    read: L('FSR_300E_ENGINE_Ignition_2')
+    write: B('FSR_GENERIC_ENGINE_SWITCH_IGNITION_2_Set')
+  engine_start_knob_1:
+    name: Engine Start Knob 1
+    read: L('FSR_300E_ENGINE1_KNOB_POS')
+    write: |
+      (value) => {
+        if (value === 0) {
+          // Switch the starter off first, because the knob goes back to START while it's running.
+          write(K('SET_STARTER1_HELD', 0))
+          write(K('STARTER1_SET', 0))
+          write(A('GENERAL ENG STARTER:1', 'Bool'), 0)
+        }
+        write(B('FSR_GENERIC_ENGINE_STARTER_1_Set', value))
+      }
+  engine_start_knob_2:
+    name: Engine Start Knob 2
+    read: L('FSR_300E_ENGINE2_KNOB_POS')
+    write: |
+      (value) => {
+        if (value === 0) {
+          // Switch the starter off first, because the knob goes back to START while it's running.
+          write(K('SET_STARTER2_HELD', 0))
+          write(K('STARTER2_SET', 0))
+          write(A('GENERAL ENG STARTER:2', 'Bool'), 0)
+        }
+        write(B('FSR_GENERIC_ENGINE_STARTER_2_Set', value))
+      }
+  engine_shutoff_cover_1:
+    name: Engine Shutoff Cover 1
+    read: L('FSR_300E_ELECTRICAL_SWITCH_SOV1_Cover')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_SOV1_COVER_Set')
+  engine_shutoff_1:
+    name: Engine Shutoff 1
+    read: L('FSR_300E_ELECTRICAL_SWITCH_SOV1_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_SOV1_Set')
+  engine_shutoff_cover_2:
+    name: Engine Shutoff Cover 2
+    read: L('FSR_300E_ELECTRICAL_SWITCH_SOV2_Cover')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_SOV2_COVER_Set')
+  engine_shutoff_2:
+    name: Engine Shutoff 2
+    read: L('FSR_300E_ELECTRICAL_SWITCH_SOV2_ON')
+    write: B('FSR_GENERIC_ELECTRICAL_SWITCH_SOV2_Set')
+  fire_extinguisher_bottle:
+    name: Fire Extinguisher Bottle
+    read: L('FSR_300E_ENGINE_FIRE_BOTTLE_SWITCH_ON')
+    write: B('FSR_GENERIC_ENGINE_FIRE_BOTTLE_SWITCH_Set')
+
+  # ── Emergency Landing Gear ──────────────────────────────────────────────────────────────────────
+  # TODO: ...
+  emergency_landing_gear_door:
+    name: Emergency Landing Gear Door
+    read: L('FSR_300E_Emergency_Landing_Gear_Door')
+    write: B('FSR_GENERIC_EMERGENCY_LANDING_GEAR_DOOR_Set')
+  emergency_landing_gear_lever:
+    name: Emergency Landing Gear Lever
+    read: L('FSR_300E_Emergency_Gear_Lever')
+    write: B('FSR_GENERIC_EMERGENCY_GEAR_LEVER_Set')
+
+  # ═══ Interior ═══════════════════════════════════════════════════════════════════════════════════
+
+  # ── EFB ─────────────────────────────────────────────────────────────────────────────────────────
+  efb:
+    name: EFB Visibility
+    read: L('FSR_300E_SHOW_EFB')
+    write: L('FSR_300E_SHOW_EFB')
+  efb_left_right:
+    name: EFB Left/Right
+    read: L('FSR_300E_EFB_L_R')
+    write: L('FSR_300E_EFB_L_R')
+  efb_up_down:
+    name: EFB Up/Down
+    read: L('FSR_300E_EFB_DN_UP')
+    write: L('FSR_300E_EFB_DN_UP')
+  efb_rotation:
+    name: EFB Rotation
+    read: L('FSR_300E_EFB_Rotate')
+    write: L('FSR_300E_EFB_Rotate')
+
+  # ── Visors ──────────────────────────────────────────────────────────────────────────────────────
+  visor_left_window:
+    name: Visor Left Window
+    read: L('FSR300_LATERALVISORLEFT_UP')
+    write: L('FSR300_LATERALVISORLEFT_UP')
+  visor_right_window:
+    name: Visor Right Window
+    read: L('FSR300_LATERALVISORRIGHT_UP')
+    write: L('FSR300_LATERALVISORRIGHT_UP')
+  visor_pilot:
+    name: Visor Pilot
+    read: L('FSR300_PILOTVISOR_UP')
+    write: L('FSR300_PILOTVISOR_UP')
+  visor_pilot_position:
+    name: Visor Pilot Position
+    read: L('FSR_300E_PilotVisor_POS')
+    write: L('FSR_300E_PilotVisor_POS')
+  visor_copilot:
+    name: Visor Copilot
+    read: L('FSR300_COPILOTVISOR_UP')
+    write: L('FSR300_COPILOTVISOR_UP')
+  visor_copilot_position:
+    name: Visor Copilot Position
+    read: L('FSR_300E_CopilotVisor_POS')
+    write: L('FSR_300E_CopilotVisor_POS')
+
+  # ── Overhead Lights ─────────────────────────────────────────────────────────────────────────────
+  lights_overhead_pilot:
+    name: Overhead Light Pilot
+    read: L('FSR_300E_PILOT_OVERHEAD_LIGHT_ON')
+    write: B('FSR_GENERIC_PILOT_OVERHEAD_LIGHT_Set')
+  lights_overhead_copilot:
+    name: Overhead Light Copilot
+    read: L('FSR_300E_COPILOT_OVERHEAD_LIGHT_ON')
+    write: B('FSR_GENERIC_COPILOT_OVERHEAD_LIGHT_Set')
+  lights_overhead:
+    name: Overhead Light
+    read: L('FSR_300E_OVERHEAD_LIGHT_ON')
+    write: B('FSR_GENERIC_COCKPIT_OVERHEAD_LIGHT_Set')
+
+  # ═══ Cabin ══════════════════════════════════════════════════════════════════════════════════════
+
+  # ── Cabin Lights ────────────────────────────────────────────────────────────────────────────────
+  cabin_light_preset:
+    name: Cabin Light Preset
+    read: L('FSR_300E_LIGHT_PRESET')
+    write: L('FSR_300E_LIGHT_PRESET')
+  cabin_washlights:
+    name: Cabin Washlights
+    read: L('FSR_300E_WASHLIGHTS_MASTER')
+    write: L('FSR_300E_WASHLIGHTS_MASTER')
+  cabin_washlights_level:
+    name: Cabin Washlights Level
+    read: L('FSR_300E_OVERHEADLIGHTS_PAX_INTENSITY')
+    write: L('FSR_300E_OVERHEADLIGHTS_PAX_INTENSITY')
+  cabin_light_entry:
+    name: Cabin Light Entry Area
+    read: L('FSR_300E_LIGHT_ENTRY_AREA')
+    write: L('FSR_300E_LIGHT_ENTRY_AREA')
+  cabin_light_lavatory:
+    name: Cabin Light Lavatory
+    read: L('FSR_300E_LIGHT_LAVATORY')
+    write: L('FSR_300E_LIGHT_LAVATORY')
+  cabin_light_halo:
+    name: Cabin Light Halo
+    read: L('FSR_300E_LIGHT_HALO')
+    write: L('FSR_300E_LIGHT_HALO')
+  cabin_light_upper:
+    name: Cabin Light Upper
+    read: L('FSR_300E_LIGHT_UPPER')
+    write: L('FSR_300E_LIGHT_UPPER')
+  cabin_light_lower:
+    name: Cabin Light Lower
+    read: L('FSR_300E_LIGHT_LOWER')
+    write: L('FSR_300E_LIGHT_LOWER')
+  cabin_reading_light_1:
+    name: Cabin Reading Light 1
+    read: L('FSR_300E_READING_1')
+    write: L('FSR_300E_READING_1')
+  cabin_reading_light_2:
+    name: Cabin Reading Light 2
+    read: L('FSR_300E_READING_2')
+    write: L('FSR_300E_READING_2')
+  cabin_reading_light_3:
+    name: Cabin Reading Light 3
+    read: L('FSR_300E_READING_3')
+    write: L('FSR_300E_READING_3')
+  cabin_reading_light_4:
+    name: Cabin Reading Light 4
+    read: L('FSR_300E_READING_4')
+    write: L('FSR_300E_READING_4')
+  cabin_reading_light_5:
+    name: Cabin Reading Light 5
+    read: L('FSR_300E_READING_5')
+    write: L('FSR_300E_READING_5')
+  cabin_reading_light_6:
+    name: Cabin Reading Light 6
+    read: L('FSR_300E_READING_6')
+    write: L('FSR_300E_READING_6')
+  cabin_reading_light_7:
+    name: Cabin Reading Light 7
+    read: L('FSR_300E_READING_7')
+    write: L('FSR_300E_READING_7')
+  cabin_table_light_1:
+    name: Cabin Table Light 1
+    read: L('FSR_300E_TABLE_1')
+    write: L('FSR_300E_TABLE_1')
+  cabin_table_light_2:
+    name: Cabin Table Light 2
+    read: L('FSR_300E_TABLE_2')
+    write: L('FSR_300E_TABLE_2')
+  cabin_switch_backlights:
+    name: Cabin Switch Backlights
+    read: L('FSR_300E_BACKLIGHT_ON')
+    write: L('FSR_300E_BACKLIGHT_ON')
+
+  # ── Window Shades ───────────────────────────────────────────────────────────────────────────────
+  cabin_shade_1:
+    name: Cabin Shade 1
+    read: B('FSR_GENERIC_SHADE_LEVER_1')
+    write: B('FSR_GENERIC_SHADE_LEVER_1_Set')
+  cabin_shade_2:
+    name: Cabin Shade 2
+    read: B('FSR_GENERIC_SHADE_LEVER_2')
+    write: B('FSR_GENERIC_SHADE_LEVER_2_Set')
+  cabin_shade_3:
+    name: Cabin Shade 3
+    read: B('FSR_GENERIC_SHADE_LEVER_3')
+    write: B('FSR_GENERIC_SHADE_LEVER_3_Set')
+  cabin_shade_4:
+    name: Cabin Shade 4
+    read: B('FSR_GENERIC_SHADE_LEVER_4')
+    write: B('FSR_GENERIC_SHADE_LEVER_4_Set')
+  cabin_shade_5:
+    name: Cabin Shade 5
+    read: B('FSR_GENERIC_SHADE_LEVER_5')
+    write: B('FSR_GENERIC_SHADE_LEVER_5_Set')
+  cabin_shade_6:
+    name: Cabin Shade 6
+    read: B('FSR_GENERIC_SHADE_LEVER_6')
+    write: B('FSR_GENERIC_SHADE_LEVER_6_Set')
+  cabin_shade_7:
+    name: Cabin Shade 7
+    read: B('FSR_GENERIC_SHADE_LEVER_7')
+    write: B('FSR_GENERIC_SHADE_LEVER_7_Set')
+  cabin_shade_8:
+    name: Cabin Shade 8
+    read: B('FSR_GENERIC_SHADE_LEVER_8')
+    write: B('FSR_GENERIC_SHADE_LEVER_8_Set')
+  cabin_shade_9:
+    name: Cabin Shade 9
+    read: B('FSR_GENERIC_SHADE_LEVER_9')
+    write: B('FSR_GENERIC_SHADE_LEVER_9_Set')
+  cabin_shade_10:
+    name: Cabin Shade 10
+    read: B('FSR_GENERIC_SHADE_LEVER_10')
+    write: B('FSR_GENERIC_SHADE_LEVER_10_Set')
+  cabin_shade_11:
+    name: Cabin Shade 11
+    read: B('FSR_GENERIC_SHADE_LEVER_11')
+    write: B('FSR_GENERIC_SHADE_LEVER_11_Set')
+
+  # ── Cabin State ─────────────────────────────────────────────────────────────────────────────────
+  cabin_pillows_stowed:
+    name: Cabin Pillows Stowed
+    read: L('FSR_300E_PILLOW_STOW')
+    write: L('FSR_300E_PILLOW_STOW')
+  cabin_hot_jug:
+    name: Cabin Hot Jug
+    read: L('FSR_300E_COFFE_LEVER_IsDown')
+    write: L('FSR_300E_COFFE_LEVER_IsDown')
+  cabin_table_left:
+    name: Cabin Table Left
+    read: L('FSR_300E_LEFT_PAX_TABLE')
+    write: L('FSR_300E_LEFT_PAX_TABLE')
+  cabin_table_right:
+    name: Cabin Table Right
+    read: L('FSR_300E_RIGHT_PAX_TABLE')
+    write: L('FSR_300E_RIGHT_PAX_TABLE')
+  cabin_coffee_cups:
+    name: Cabin Coffee Cups
+    read: L('FSR_300E_COFFEE_CUP')
+    write: L('FSR_300E_COFFEE_CUP')
+  cabin_snacks:
+    name: Cabin Snacks
+    read: L('FSR_300E_SNACKS')
+    write: L('FSR_300E_SNACKS')
+  cabin_pillows_tidied:
+    name: Cabin Pillows Tidied
+    read: L('FSR_300E_PILLOW_ORGANIZE')
+    write: L('FSR_300E_PILLOW_ORGANIZE')
+  cabin_cleanliness:
+    name: Cabin Cleanliness
+    read: L('FSR_300E_Cabin_Clean')
+    tolerance: 1
+    write: L('FSR_300E_Cabin_Clean')
+  cabin_toilet_door_left:
+    name: Cabin Toilet Door Left
+    read: L('FSR_300E_Toilet_DOOR_Left')
+    write: L('FSR_300E_Toilet_DOOR_Left')
+  cabin_toilet_door_right:
+    name: Cabin Toilet Door Right
+    read: L('FSR_300E_Toilet_DOOR_Right')
+    write: L('FSR_300E_Toilet_DOOR_Right')
+  cabin_toilet_seat:
+    name: Cabin Toilet Seat
+    read: L('FSR_300E_Toilet_Seat')
+    write: L('FSR_300E_Toilet_Seat')
+  cabin_toilet_flush:
+    name: Cabin Toilet Flush
+    read: L('FSR_300E_Toilet_Flush_IsDown')
+    write: L('FSR_300E_Toilet_Flush_IsDown')
+
+  # ── Cabinets and Drawers ────────────────────────────────────────────────────────────────────────
+  cabin_toilet_sink_door_left:
+    name: Cabin Toilet Sink Door Left
+    read: L('FSR_300E_SINK_DOOR_LEFT')
+    write: L('FSR_300E_SINK_DOOR_LEFT')
+  cabin_toilet_sink_door_middle:
+    name: Cabin Toilet Sink Door Middle
+    read: L('FSR_300E_SINK_DOOR_MIDDLE')
+    write: L('FSR_300E_SINK_DOOR_MIDDLE')
+  cabin_toilet_sink_drawer_top:
+    name: Cabin Toilet Sink Drawer Top
+    read: L('FSR_300E_SINK_DRAWER_TOP')
+    write: L('FSR_300E_SINK_DRAWER_TOP')
+  cabin_toilet_sink_drawer_bottom:
+    name: Cabin Toilet Sink Drawer Bottom
+    read: L('FSR_300E_SINK_DRAWER_BOTTOM')
+    write: L('FSR_300E_SINK_DRAWER_BOTTOM')
+  cabin_left_cabinet_shelf_1:
+    name: Cabin Left Cabinet Shelf 1
+    read: L('FSR_300E_LEFT_CABINET_SHELF_1')
+    write: L('FSR_300E_LEFT_CABINET_SHELF_1')
+  cabin_left_cabinet_shelf_2:
+    name: Cabin Left Cabinet Shelf 2
+    read: L('FSR_300E_LEFT_CABINET_SHELF_2')
+    write: L('FSR_300E_LEFT_CABINET_SHELF_2')
+  cabin_left_cabinet_drawer_1:
+    name: Cabin Left Cabinet Drawer 1
+    read: L('FSR_300E_LEFT_CABINET_DRAWER_1')
+    write: L('FSR_300E_LEFT_CABINET_DRAWER_1')
+  cabin_left_cabinet_drawer_2:
+    name: Cabin Left Cabinet Drawer 2
+    read: L('FSR_300E_LEFT_CABINET_DRAWER_2')
+    write: L('FSR_300E_LEFT_CABINET_DRAWER_2')
+  cabin_left_cabinet_drawer_3:
+    name: Cabin Left Cabinet Drawer 3
+    read: L('FSR_300E_LEFT_CABINET_DRAWER_3')
+    write: L('FSR_300E_LEFT_CABINET_DRAWER_3')
+  cabin_left_cabinet_drawer_4:
+    name: Cabin Left Cabinet Drawer 4
+    read: L('FSR_300E_LEFT_CABINET_DRAWER_4')
+    write: L('FSR_300E_LEFT_CABINET_DRAWER_4')
+  cabin_left_cabinet_drawer_5:
+    name: Cabin Left Cabinet Drawer 5
+    read: L('FSR_300E_LEFT_CABINET_DRAWER_5')
+    write: L('FSR_300E_LEFT_CABINET_DRAWER_5')
+  cabin_left_cabinet_drawer_6:
+    name: Cabin Left Cabinet Drawer 6
+    read: L('FSR_300E_LEFT_CABINET_DRAWER_6')
+    write: L('FSR_300E_LEFT_CABINET_DRAWER_6')
+  cabin_left_cabinet_drawer_7:
+    name: Cabin Left Cabinet Drawer 7
+    read: L('FSR_300E_LEFT_CABINET_DRAWER_7')
+    write: L('FSR_300E_LEFT_CABINET_DRAWER_7')
+  cabin_left_cabinet_coffee_door:
+    name: Cabin Left Cabinet Coffee Door
+    read: L('FSR_300E_LEFT_CABINET_COFFEDOOR')
+    write: L('FSR_300E_LEFT_CABINET_COFFEDOOR')
+  cabin_left_cabinet_coffee_cup:
+    name: Cabin Left Cabinet Coffee Cup
+    read: L('FSR_300E_COFFE_CUP_1')
+    write: L('FSR_300E_COFFE_CUP_1')
+  cabin_right_cabinet_shelf_1:
+    name: Cabin Right Cabinet Shelf 1
+    read: L('FSR_300E_RIGHT_CABINET_SHELF_1')
+    write: L('FSR_300E_RIGHT_CABINET_SHELF_1')
+  cabin_right_cabinet_door_1:
+    name: Cabin Right Cabinet Door 1
+    read: L('FSR_300E_RIGHT_CABINET_DOOR_1')
+    write: L('FSR_300E_RIGHT_CABINET_DOOR_1')
+  cabin_right_cabinet_door_2:
+    name: Cabin Right Cabinet Door 2
+    read: L('FSR_300E_RIGHT_CABINET_DOOR_2')
+    write: L('FSR_300E_RIGHT_CABINET_DOOR_2')
+  cabin_right_cabinet_door_3:
+    name: Cabin Right Cabinet Door 3
+    read: L('FSR_300E_RIGHT_CABINET_DOOR_3')
+    write: L('FSR_300E_RIGHT_CABINET_DOOR_3')
+  cabin_seat_1_drawer:
+    name: Cabin Seat 1 Drawer
+    read: L('FSR_300E_SEAT_1_DRAWER')
+    write: L('FSR_300E_SEAT_1_DRAWER')
+  cabin_seat_2_drawer:
+    name: Cabin Seat 2 Drawer
+    read: L('FSR_300E_Seat_2_Drawer')
+    write: L('FSR_300E_Seat_2_Drawer')
+  cabin_seat_3_drawer:
+    name: Cabin Seat 3 Drawer
+    read: L('FSR_300E_Seat_3_Drawer')
+    write: L('FSR_300E_Seat_3_Drawer')
+  cabin_seat_4_drawer:
+    name: Cabin Seat 4 Drawer
+    read: L('FSR_300E_Seat_4_Drawer')
+    write: L('FSR_300E_Seat_4_Drawer')
+  cabin_seat_5_drawer:
+    name: Cabin Seat 5 Drawer
+    read: L('FSR_300E_SEAT_5_DRAWER')
+    write: L('FSR_300E_SEAT_5_DRAWER')
+  cabin_seat_6_drawer:
+    name: Cabin Seat 6 Drawer
+    read: L('FSR_300E_Seat_6_Drawer')
+    write: L('FSR_300E_Seat_6_Drawer')
+  cabin_seat_7_drawer:
+    name: Cabin Seat 7 Drawer
+    read: L('FSR_300E_Seat_7_Drawer')
+    write: L('FSR_300E_Seat_7_Drawer')
+  cabin_pocket_c:
+    name: Cabin Pocket C
+    read: L('FSR_300E_PAX_CABIN_POCKET_C')
+    write: L('FSR_300E_PAX_CABIN_POCKET_C')
+
+  # ═══ Exterior ═══════════════════════════════════════════════════════════════════════════════════
+  chocks:
+    name: Chocks
+    read: A('COVER ON:0', 'Bool')
+    write: K('COVER_SET', 0)
+  engine_covers:
+    name: Engine Covers
+    read: A('COVER ON:1', 'Bool')
+    write: K('COVER_SET', 1)
+  pitot_covers:
+    name: Pitot Covers
+    read: A('COVER ON:2', 'Bool')
+    write: K('COVER_SET', 2)
+  gear_pin:
+    name: Gear Pin
+    read: A('COVER ON:5', 'Bool')
+    write: K('COVER_SET', 5)
+  main_door:
+    name: Main Door
+    read: A('INTERACTIVE POINT GOAL:0', 'Bool')
+    write: A('INTERACTIVE POINT GOAL:0', 'Bool')
+  fwd_baggage_door:
+    name: Forward Baggage Door
+    read: A('INTERACTIVE POINT GOAL:1', 'Bool')
+    write: A('INTERACTIVE POINT GOAL:1', 'Bool')
+  crew_baggage_door:
+    name: Crew Baggage Door
+    read: A('INTERACTIVE POINT GOAL:2', 'Bool')
+    write: A('INTERACTIVE POINT GOAL:2', 'Bool')
+  aft_baggage_door:
+    name: Aft Baggage Door
+    read: A('INTERACTIVE POINT GOAL:3', 'Bool')
+    write: A('INTERACTIVE POINT GOAL:3', 'Bool')
+  fuel_door:
+    name: Fuel Door
+    read: A('INTERACTIVE POINT GOAL:4', 'Bool')
+    write: A('INTERACTIVE POINT GOAL:4', 'Bool')
+  gpu_door:
+    name: GPU Door
+    read: A('INTERACTIVE POINT GOAL:5', 'Bool')
+    write: A('INTERACTIVE POINT GOAL:5', 'Bool')
+
+  # ═══ Circuit Breakers ═══════════════════════════════════════════════════════════════════════════
+
+  # ── Left Panel ──────────────────────────────────────────────────────────────────────────────────
+  cb_e1_inlet_htr:
+    name: CB E1 INLET HTR
+    read: A("LINE BREAKER PULLED:'ENG1_INLET_HTR_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG1_INLET_HTR_CB'_n", 'Bool')
+  cb_e1_fadec_1a:
+    name: CB E1 FADEC 1A
+    read: A("LINE BREAKER PULLED:'FADEC_1A_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FADEC_1A_CB'_n", 'Bool')
+  cb_wow_1:
+    name: CB WOW 1
+    read: L('FSR_300E_CB_WOW_1')
+    write: L('FSR_300E_CB_WOW_1')
+  cb_guidance_panel:
+    name: CB GUIDANCE PANEL
+    read: A("LINE BREAKER PULLED:'AFCS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AFCS_CB'_n", 'Bool')
+  cb_gsd_1:
+    name: CB GSD 1
+    read: A("LINE BREAKER PULLED:'GSD_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GSD_1_CB'_n", 'Bool')
+  cb_gea_1:
+    name: CB GEA 1
+    read: A("LINE BREAKER PULLED:'GEA_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GEA_1_CB'_n", 'Bool')
+  cb_pfd_1:
+    name: CB PFD 1
+    read: A("LINE BREAKER PULLED:'PFD_PILOT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'PFD_PILOT_CB'_n", 'Bool')
+  cb_mfd_pwr_1:
+    name: CB MFD PWR 1
+    read: A("LINE BREAKER PULLED:'MFD_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'MFD_CB'_n", 'Bool')
+  cb_e1_fadec_1b:
+    name: CB E1 FADEC 1B
+    read: A("LINE BREAKER PULLED:'FADEC_1B_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FADEC_1B_CB'_n", 'Bool')
+  cb_e1_flow_meter:
+    name: CB E1 FLOW METER
+    read: A("LINE BREAKER PULLED:'ENG_1_FLOWMETER'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG_1_FLOWMETER'_n", 'Bool')
+  cb_e1_anti_ice:
+    name: CB E1 ANTI ICE
+    read: A("LINE BREAKER PULLED:'ENG1_ANTI_ICE_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG1_ANTI_ICE_CB'_n", 'Bool')
+  cb_fce_1:
+    name: CB FCE 1
+    read: A("LINE BREAKER PULLED:'FCE1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FCE1_CB'_n", 'Bool')
+  cb_yaw_trim:
+    name: CB YAW TRIM
+    read: A("LINE BREAKER PULLED:'YAW_TRIM_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'YAW_TRIM_CB'_n", 'Bool')
+  cb_roll_trim:
+    name: CB ROLL TRIM
+    read: A("LINE BREAKER PULLED:'ROLL_TRIM_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ROLL_TRIM_CB'_n", 'Bool')
+  cb_xpdr_1:
+    name: CB XPDR 1
+    read: A("LINE BREAKER PULLED:'XPNDR_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'XPNDR_1_CB'_n", 'Bool')
+  cb_ahrs_1:
+    name: CB AHRS 1
+    read: A("LINE BREAKER PULLED:'AHRS1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AHRS1_CB'_n", 'Bool')
+  cb_cpcs_man:
+    name: CB CPCS MAN
+    read: L('FSR_300E_CB_CPCS_MAN')
+    write: L('FSR_300E_CB_CPCS_MAN')
+  cb_bag_smk_det:
+    name: CB BAG SMK DET
+    read: A("LINE BREAKER PULLED:'BAGGAGE_SMOKE_DETECTOR_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'BAGGAGE_SMOKE_DETECTOR_CB'_n", 'Bool')
+  cb_gia_1:
+    name: CB GIA 1
+    read: A("LINE BREAKER PULLED:'GIA_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GIA_1_CB'_n", 'Bool')
+  cb_pstat_htr_ctrl:
+    name: CB PSTAT HTR CTRL
+    read: A("LINE BREAKER PULLED:'PITOT_HEAT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'PITOT_HEAT_CB'_n", 'Bool')
+  cb_audio_1:
+    name: CB AUDIO 1
+    read: A("LINE BREAKER PULLED:'AUDIO_PANEL_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AUDIO_PANEL_1_CB'_n", 'Bool')
+  cb_gtc_1:
+    name: CB GTC 1
+    read: A("LINE BREAKER PULLED:'GTC_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GTC_1_CB'_n", 'Bool')
+  cb_vhf_2:
+    name: CB VHF 2
+    read: A("LINE BREAKER PULLED:'COM2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'COM2_CB'_n", 'Bool')
+  cb_temp_pwr:
+    name: CB TEMP PWR 1 and 2
+    read: A("LINE BREAKER PULLED:'TEMP_CTRL_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'TEMP_CTRL_CB'_n", 'Bool')
+  cb_ckpt_fcsov:
+    name: CB CKPT FCSOV
+    read: A("LINE BREAKER PULLED:'FCSOV1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FCSOV1_CB'_n", 'Bool')
+  cb_ams_ctrl_a:
+    name: CB AMS CTRL A
+    read: A("LINE BREAKER PULLED:'AMS_CTRL'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AMS_CTRL'_n", 'Bool')
+  cb_ecs_inhib:
+    name: CB ECS INHIB
+    read: L('FSR_300E_CB_ECS_INHIB')
+    write: L('FSR_300E_CB_ECS_INHIB')
+  cb_iesi_pwr:
+    name: CB IESI PWR 1 and 2
+    read: A("LINE BREAKER PULLED:'STBY_INSTR_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'STBY_INSTR_CB'_n", 'Bool')
+  cb_avnx_fan:
+    name: CB AVNX FAN
+    read: A("LINE BREAKER PULLED:'AVIONICS_BLOWER_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AVIONICS_BLOWER_CB'_n", 'Bool')
+  cb_emer_brake_sov:
+    name: CB EMER BRAKE SOV
+    read: L('FSR_300E_CB_EMER_BRAKE_SOV')
+    write: L('FSR_300E_CB_EMER_BRAKE_SOV')
+  cb_pump_cmd_1:
+    name: CB PUMP CMD 1
+    read: A("LINE BREAKER PULLED:'FUEL_DC_PUMP1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FUEL_DC_PUMP1_CB'_n", 'Bool')
+  cb_efcu_1:
+    name: CB EFCU 1
+    read: A("LINE BREAKER PULLED:'EFCU_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'EFCU_1_CB'_n", 'Bool')
+  cb_xfeed:
+    name: CB XFEED
+    read: A("LINE BREAKER PULLED:'XFEED_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'XFEED_CB'_n", 'Bool')
+  cb_hyd_cmd_1:
+    name: CB HYD CMD 1
+    read: A("LINE BREAKER PULLED:'HYD_SOV1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'HYD_SOV1_CB'_n", 'Bool')
+  cb_lg_cmd:
+    name: CB LG CMD
+    read: A("LINE BREAKER PULLED:'LANDING_GEAR_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'LANDING_GEAR_CB'_n", 'Bool')
+  cb_lg_ctrl_lever:
+    name: CB LG CTRL LEVER
+    read: A("LINE BREAKER PULLED:'LG_CTRL_LEVER_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'LG_CTRL_LEVER_CB'_n", 'Bool')
+  cb_emer_brake:
+    name: CB EMER BRAKE
+    read: L('FSR_300E_CB_EMER_BRAKE')
+    write: L('FSR_300E_CB_EMER_BRAKE')
+  cb_fuel_sov1:
+    name: CB FUEL SOV1
+    read: A("LINE BREAKER PULLED:'SOV1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'SOV1_CB'_n", 'Bool')
+  cb_wing_lh_refuel:
+    name: CB WING LH REFUEL
+    read: L('FSR_300E_CB_WING_LH_REFUEL')
+    write: L('FSR_300E_CB_WING_LH_REFUEL')
+  cb_vhf_1:
+    name: CB VHF 1 PWR 1 and 2
+    read: A("LINE BREAKER PULLED:'COM1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'COM1_CB'_n", 'Bool')
+  cb_iasp_1:
+    name: CB IASP 1
+    read: A("LINE BREAKER PULLED:'IASP_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'IASP_1_CB'_n", 'Bool')
+  cb_wx_radar:
+    name: CB WX RADAR
+    read: A("LINE BREAKER PULLED:'GWX_WEATHER_RADAR_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GWX_WEATHER_RADAR_CB'_n", 'Bool')
+  cb_dme_1:
+    name: CB DME 1
+    read: A("LINE BREAKER PULLED:'DME_1_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'DME_1_CB'_n", 'Bool')
+  cb_bag_htr:
+    name: CB BAG HTR
+    read: L('FSR_300E_CB_BAG_HTR')
+    write: L('FSR_300E_CB_BAG_HTR')
+  cb_hf_power:
+    name: CB HF Power
+    read: A("LINE BREAKER PULLED:'HF_POWER_AMPLIFIER_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'HF_POWER_AMPLIFIER_CB'_n", 'Bool')
+  cb_hf_audio:
+    name: CB HF Audio
+    read: A("LINE BREAKER PULLED:'AUDIO_AMPLIFIER_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AUDIO_AMPLIFIER_CB'_n", 'Bool')
+  cb_bc2_bkp:
+    name: CB BC2 BKP
+    read: L('FSR_300E_CB_BC2_BKP')
+    write: L('FSR_300E_CB_BC2_BKP')
+  cb_courtesy_service_lights:
+    name: CB BAG Courtesy and SVC LTS
+    read: A("LINE BREAKER PULLED:'COURTESY_LTS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'COURTESY_LTS_CB'_n", 'Bool')
+  cb_e1_firex:
+    name: CB E1 FIREX
+    read: A("LINE BREAKER PULLED:'ENG1_FIRE_EXT_BOTTLE_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG1_FIRE_EXT_BOTTLE_CB'_n", 'Bool')
+  cb_elt_nav:
+    name: CB ELT NAV
+    read: A("LINE BREAKER PULLED:'ELT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ELT_CB'_n", 'Bool')
+
+  # ── Right Panel ─────────────────────────────────────────────────────────────────────────────────
+  cb_rudder_booster:
+    name: CB RUDDER BOOSTER
+    read: L('FSR_300E_CB_RUDDER_BOOSTER')
+    write: L('FSR_300E_CB_RUDDER_BOOSTER')
+  cb_iasp_2:
+    name: CB IASP 2
+    read: A("LINE BREAKER PULLED:'IASP_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'IASP_2_CB'_n", 'Bool')
+  cb_e2_anti_ice:
+    name: CB E2 ANTI ICE
+    read: A("LINE BREAKER PULLED:'ENG2_ANTI_ICE_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG2_ANTI_ICE_CB'_n", 'Bool')
+  cb_e2_inlet_htr:
+    name: CB E2 INLET HTR
+    read: A("LINE BREAKER PULLED:'ENG2_INLET_HTR_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG2_INLET_HTR_CB'_n", 'Bool')
+  cb_e2_flow_meter:
+    name: CB E2 FLOW METER
+    read: A("LINE BREAKER PULLED:'ENG_2_FLOWMETER_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG_2_FLOWMETER_CB'_n", 'Bool')
+  cb_e2_fadec_2b:
+    name: CB E2 FADEC 2B
+    read: A("LINE BREAKER PULLED:'FADEC_2B_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FADEC_2B_CB'_n", 'Bool')
+  cb_dlk_iridium:
+    name: CB DLK IRIDIUM
+    read: L('FSR_300E_CB_DLK_IRIDIUM')
+    write: L('FSR_300E_CB_DLK_IRIDIUM')
+  cb_gia_2:
+    name: CB GIA 2
+    read: A("LINE BREAKER PULLED:'GIA_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GIA_2_CB'_n", 'Bool')
+  cb_mfd_pwr_2:
+    name: CB MFD PWR 2
+    read: A("LINE BREAKER PULLED:'MFD_BKP_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'MFD_BKP_CB'_n", 'Bool')
+  cb_gea_2:
+    name: CB GEA 2
+    read: A("LINE BREAKER PULLED:'GEA_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GEA_2_CB'_n", 'Bool')
+  cb_e2_fadec_2a:
+    name: CB E2 FADEC 2A
+    read: A("LINE BREAKER PULLED:'FADEC_2A_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FADEC_2A_CB'_n", 'Bool')
+  cb_efcu_2:
+    name: CB EFCU 2
+    read: A("LINE BREAKER PULLED:'EFCU_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'EFCU_2_CB'_n", 'Bool')
+  cb_fdr:
+    name: CB FDR
+    read: A("LINE BREAKER PULLED:'FDR_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FDR_CB'_n", 'Bool')
+  cb_fce_2:
+    name: CB FCE 2
+    read: A("LINE BREAKER PULLED:'FCE2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FCE2_CB'_n", 'Bool')
+  cb_sat_wx_radio:
+    name: CB SAT WX RADIO
+    read: L('FSR_300E_CB_SAT_WX_RADIO')
+    write: L('FSR_300E_CB_SAT_WX_RADIO')
+  cb_avinx_elec_module:
+    name: CB AVINX ELEC MODULE
+    read: L('FSR_300E_CB_AVINX_ELEC_MODULE')
+    write: L('FSR_300E_CB_AVINX_ELEC_MODULE')
+  cb_gea_3:
+    name: CB GEA 3
+    read: A("LINE BREAKER PULLED:'GEA_3_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GEA_3_CB'_n", 'Bool')
+  cb_afcs_servo_pitch:
+    name: CB AFCS Servo Pitch
+    read: A("LINE BREAKER PULLED:'AUTOPILOT_PITCH_SERVO_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AUTOPILOT_PITCH_SERVO_CB'_n", 'Bool')
+  cb_afcs_servo_yaw:
+    name: CB AFCS Servo Yaw
+    read: A("LINE BREAKER PULLED:'AUTOPILOT_YAW_SERVO_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AUTOPILOT_YAW_SERVO_CB'_n", 'Bool')
+  cb_afcs_servo_roll:
+    name: CB AFCS Servo Roll
+    read: A("LINE BREAKER PULLED:'AUTOPILOT_ROLL_SERVO_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AUTOPILOT_ROLL_SERVO_CB'_n", 'Bool')
+  cb_pump_cmd_2:
+    name: CB PUMP CMD 2
+    read: A("LINE BREAKER PULLED:'FUEL_DC_PUMP2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FUEL_DC_PUMP2_CB'_n", 'Bool')
+  cb_wing_rh_refuel:
+    name: CB WING RH REFUEL
+    read: L('FSR_300E_CB_WING_RH_REFUEL')
+    write: L('FSR_300E_CB_WING_RH_REFUEL')
+  cb_pfd_2:
+    name: CB PFD 2
+    read: A("LINE BREAKER PULLED:'PFD_COPILOT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'PFD_COPILOT_CB'_n", 'Bool')
+  cb_gsd_2:
+    name: CB GSD 2
+    read: A("LINE BREAKER PULLED:'GSD_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GSD_2_CB'_n", 'Bool')
+  cb_gtc_2:
+    name: CB GTC 2
+    read: A("LINE BREAKER PULLED:'GTC_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'GTC_2_CB'_n", 'Bool')
+  cb_compass:
+    name: CB COMPASS
+    read: A("LINE BREAKER PULLED:'MAGNETIC_COMPASS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'MAGNETIC_COMPASS_CB'_n", 'Bool')
+  cb_ann:
+    name: CB ANN
+    read: A("LINE BREAKER PULLED:'ANNUNCIATORS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ANNUNCIATORS_CB'_n", 'Bool')
+  cb_dome:
+    name: CB DOME
+    read: A("LINE BREAKER PULLED:'COCKPIT_DOME_LIGHT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'COCKPIT_DOME_LIGHT_CB'_n", 'Bool')
+  cb_brake:
+    name: CB BRAKE
+    read: A("LINE BREAKER PULLED:'BRAKE_CONTROL_UNIT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'BRAKE_CONTROL_UNIT_CB'_n", 'Bool')
+  cb_ahrs_2:
+    name: CB AHRS 2
+    read: A("LINE BREAKER PULLED:'AHRS_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AHRS_2_CB'_n", 'Bool')
+  cb_rudder_gust_lock:
+    name: CB RUDDER GUST LOCK
+    read: L('FSR_300E_CB_RUDDER_GUST_LOCK')
+    write: L('FSR_300E_CB_RUDDER_GUST_LOCK')
+  cb_vhf_3:
+    name: CB VHF 3
+    read: A("LINE BREAKER PULLED:'COM3_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'COM3_CB'_n", 'Bool')
+  cb_audio_2:
+    name: CB AUDIO 2
+    read: A("LINE BREAKER PULLED:'AUDIO_PANEL_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AUDIO_PANEL_2_CB'_n", 'Bool')
+  cb_cabin_fcsov_fuel_sov_2:
+    name: CB Cabin FCSOV and Fuel SOV 2
+    read: A("LINE BREAKER PULLED:'FCSOV2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'FCSOV2_CB'_n", 'Bool')
+  cb_ams_ctrl_b:
+    name: CB AMS CTRL B
+    read: A("LINE BREAKER PULLED:'AMS_CTRL_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'AMS_CTRL_CB'_n", 'Bool')
+  cb_cpcs_auto:
+    name: CB CPCS AUTO
+    read: L('FSR_300E_CB_CPCS_AUTO')
+    write: L('FSR_300E_CB_CPCS_AUTO')
+  cb_voice_data_recorder:
+    name: CB VOICE DATA RECORDER
+    read: A("LINE BREAKER PULLED:'CVDR_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'CVDR_CB'_n", 'Bool')
+  cb_hyd_ind:
+    name: CB HYD IND
+    read: L('FSR_300E_CB_HYD_IND')
+    write: L('FSR_300E_CB_HYD_IND')
+  cb_wow_2:
+    name: CB WOW 2
+    read: L('FSR_300E_CB_WOW_2')
+    write: L('FSR_300E_CB_WOW_2')
+  cb_ram_air_valve:
+    name: CB RAM AIR VALVE
+    read: A("LINE BREAKER PULLED:'RAM_AIRVALVE_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'RAM_AIRVALVE_CB'_n", 'Bool')
+  cb_temp_press:
+    name: CB TEMP PRESS
+    read: A("LINE BREAKER PULLED:'OXYGEN_SYSTEM_TP'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'OXYGEN_SYSTEM_TP'_n", 'Bool')
+  cb_mask_deploy:
+    name: CB MASK DEPLOY
+    read: L('FSR_300E_CB_MASK_DEPLOY')
+    write: L('FSR_300E_CB_MASK_DEPLOY')
+  cb_adf:
+    name: CB ADF
+    read: A("LINE BREAKER PULLED:'ADF_DME_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ADF_DME_CB'_n", 'Bool')
+  cb_xpdr_2:
+    name: CB XPDR 2
+    read: A("LINE BREAKER PULLED:'XPNDR_2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'XPNDR_2_CB'_n", 'Bool')
+  cb_radar_alt:
+    name: CB RADAR ALT
+    read: A("LINE BREAKER PULLED:'RADAR_ALT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'RADAR_ALT_CB'_n", 'Bool')
+  cb_tcas:
+    name: CB TCAS
+    read: A("LINE BREAKER PULLED:'TCAS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'TCAS_CB'_n", 'Bool')
+  cb_selcal:
+    name: CB SELCAL
+    read: L('FSR_300E_CB_SELCAL')
+    write: L('FSR_300E_CB_SELCAL')
+  cb_red_beacon:
+    name: CB Red Beacon
+    read: A("LINE BREAKER PULLED:'BEACON_RED_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'BEACON_RED_CB'_n", 'Bool')
+  cb_red_beacon_top:
+    name: CB Red Beacon Top
+    read: A("LINE BREAKER PULLED:'BEACON_TOP_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'BEACON_TOP_CB'_n", 'Bool')
+  cb_ckpt_lights_copilot:
+    name: CB CKPT Lights Copilot
+    read: A("LINE BREAKER PULLED:'COPILOT_RD_LIGHT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'COPILOT_RD_LIGHT_CB'_n", 'Bool')
+  cb_ckpt_lights_pilot:
+    name: CB CKPT Lights Pilot
+    read: A("LINE BREAKER PULLED:'PILOT_RD_LIGHT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'PILOT_RD_LIGHT_CB'_n", 'Bool')
+  cb_ckpt_panel:
+    name: CB CKPT PANEL
+    read: A("LINE BREAKER PULLED:'CKPT_PANEL_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'CKPT_PANEL_CB'_n", 'Bool')
+  cb_fdr_fcs_snsr:
+    name: CB FDR FCS SNSR
+    read: L('FSR_300E_CB_FDR_FCS_SNSR')
+    write: L('FSR_300E_CB_FDR_FCS_SNSR')
+  cb_hyd_cmd_2:
+    name: CB HYD CMD 2
+    read: A("LINE BREAKER PULLED:'HYD_SOV2_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'HYD_SOV2_CB'_n", 'Bool')
+  cb_emer_lt:
+    name: CB EMER LT
+    read: A("LINE BREAKER PULLED:'EMERGENCY_LIGHT_PUNIT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'EMERGENCY_LIGHT_PUNIT_CB'_n", 'Bool')
+  cb_e2_firex:
+    name: CB E2 FIREX
+    read: A("LINE BREAKER PULLED:'ENG2_FIRE_EXT_BOTTLE_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG2_FIRE_EXT_BOTTLE_CB'_n", 'Bool')
+  cb_emer_lt_batt_2:
+    name: CB EMER LT BATT 2
+    read: L('FSR_300E_CB_EMER_LT_BATT_2')
+    write: L('FSR_300E_CB_EMER_LT_BATT_2')
+  cb_press_refuel:
+    name: CB PRESS REFUEL
+    read: L('FSR_300E_CB_PRESS_REFUEL')
+    write: L('FSR_300E_CB_PRESS_REFUEL')
+
+  # ── BS Panel ────────────────────────────────────────────────────────────────────────────────────
+  cb_33_nav:
+    name: CB 33 NAV
+    read: A("LINE BREAKER PULLED:'NAVIGATION_LIGHTS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'NAVIGATION_LIGHTS_CB'_n", 'Bool')
+  cb_33_nav_strobe:
+    name: CB 33 NAV Strobe
+    read: A("LINE BREAKER PULLED:'STROBE_LTS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'STROBE_LTS_CB'_n", 'Bool')
+  cb_rh_taxi:
+    name: CB RH TAXI
+    read: A("LINE BREAKER PULLED:'RH_TAXI_LIGHT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'RH_TAXI_LIGHT_CB'_n", 'Bool')
+  cb_taxi:
+    name: CB TAXI
+    read: A("LINE BREAKER PULLED:'LH_TAXI_LIGHT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'LH_TAXI_LIGHT_CB'_n", 'Bool')
+  cb_pax_reading:
+    name: CB PAX READING
+    read: L('FSR_300E_CB_PAX_READING')
+    write: L('FSR_300E_CB_PAX_READING')
+  cb_rh_landing:
+    name: CB RH LANDING
+    read: A("LINE BREAKER PULLED:'RH_LANDING_LIGHT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'RH_LANDING_LIGHT_CB'_n", 'Bool')
+  cb_landing:
+    name: CB LANDING
+    read: A("LINE BREAKER PULLED:'LH_LANDING_LIGHT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'LH_LANDING_LIGHT_CB'_n", 'Bool')
+  cb_insp:
+    name: CB INSP
+    read: A("LINE BREAKER PULLED:'WING_INSPECTION_LIGHT_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'WING_INSPECTION_LIGHT_CB'_n", 'Bool')
+  cb_ucs:
+    name: CB UCS
+    read: A("LINE BREAKER PULLED:'UCS_WIFI_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'UCS_WIFI_CB'_n", 'Bool')
+  cb_cabin_lights:
+    name: CB CABIN LIGHTS
+    read: A("LINE BREAKER PULLED:'CABIN_WASHLIGHTS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'CABIN_WASHLIGHTS_CB'_n", 'Bool')
+  cb_pax_signs:
+    name: CB PAX SIGNS
+    read: A("LINE BREAKER PULLED:'PAX_SIGNS_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'PAX_SIGNS_CB'_n", 'Bool')
+  cb_water_pump:
+    name: CB WATER PUMP
+    read: A("LINE BREAKER PULLED:'WATER_PUMP_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'WATER_PUMP_CB'_n", 'Bool')
+  cb_toilet_flush:
+    name: CB TOILET FLUSH
+    read: A("LINE BREAKER PULLED:'TOILET_FLUSH_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'TOILET_FLUSH_CB'_n", 'Bool')
+  cb_pax_intercom:
+    name: CB PAX INTERCOM
+    read: A("LINE BREAKER PULLED:'PAX_INTERCOM_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'PAX_INTERCOM_CB'_n", 'Bool')
+
+  # ── No Breaker in the Cockpit ───────────────────────────────────────────────────────────────────
+  # Pilots can't flip these, since the cockpit has no breaker for them, but a failure can trip them.
+  cb_e1_ignition_a:
+    name: CB E1 IGNITION A
+    read: A("LINE BREAKER PULLED:'ENG1_IGNITION_A_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG1_IGNITION_A_CB'_n", 'Bool')
+  cb_e1_ignition_b:
+    name: CB E1 IGNITION B
+    read: A("LINE BREAKER PULLED:'ENG1_IGNITION_B_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG1_IGNITION_B_CB'_n", 'Bool')
+  cb_e2_ignition_a:
+    name: CB E2 IGNITION A
+    read: A("LINE BREAKER PULLED:'ENG2_IGNITION_A_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG2_IGNITION_A_CB'_n", 'Bool')
+  cb_e2_ignition_b:
+    name: CB E2 IGNITION B
+    read: A("LINE BREAKER PULLED:'ENG2_IGNITION_B_CB'_n", 'Bool')
+    write: A("LINE BREAKER PULLED:'ENG2_IGNITION_B_CB'_n", 'Bool')
