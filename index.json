@@ -136,6 +136,15 @@
       ]
     },
     {
+      "path": "modules/workingtitle_gtc_vertical",
+      "contributors": [
+        {
+          "person": "f2654c0a042224366f46fba4fbdcbb44",
+          "lines": 483
+        }
+      ]
+    },
+    {
       "path": "modules/workingtitle_ifd540",
       "contributors": [
         {

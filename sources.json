@@ -10,6 +10,7 @@
   "modules/fuel.yaml": "692ced2a8767adafee21c728e7c2db3269ade882e1a2eac9b04f339f211597ba",
   "modules/payload.yaml": "69633453a3e2ad41e62325b3864b9a9eb9ba667f95f1b1d19085e73ff173ae54",
   "modules/workingtitle_g3000.yaml": "07e1725b207c0c56f5995600d631d1c380e95abd51d0fbd3d9a3d043bf2ab6d3",
+  "modules/workingtitle_gtc_vertical.yaml": "6160c46d19de14812861882b87d8cd2fe0dbd31a4c4eb7b179f5b5003211a839",
   "modules/workingtitle_ifd540.yaml": "f22cd5b78b62077712a9872046b847dd08116697e031f27a847efd1ccba03c6d",
   "modules/workingtitle_ifd550.yaml": "63b84991e2b9002bf66518f4c40b84f4f0ee5429ece0afdcbd56c1f626eb4c94"
 }
